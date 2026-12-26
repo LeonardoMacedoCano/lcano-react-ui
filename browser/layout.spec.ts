@@ -260,6 +260,11 @@ test('button com size: altura mínima para toque', async ({ page }) => {
   expect(boxes.filter((_, i) => i % 3 === 2).map((b) => Math.round(b.width))).toEqual([44, 56, 64]);
 });
 
+const expectFocusRing = async (target: Locator) => {
+  expect(await css(target, 'outline-style')).toBe('solid');
+  expect(await css(target, 'outline-width')).toBe('3px');
+};
+
 test('foco aparece com o teclado e não com o mouse', async ({ page }) => {
   await open(page, 'button-tamanhos');
   const button = page.getByRole('button').first();
@@ -268,10 +273,10 @@ test('foco aparece com o teclado e não com o mouse', async ({ page }) => {
   await page.keyboard.press('Tab');
   await page.keyboard.press('Shift+Tab');
   await expect(button).toBeFocused();
-  expect(await css(button, 'outline')).toContain('solid 3px');
+  await expectFocusRing(button);
   await open(page, 'search-pagination');
   await page.keyboard.press('Tab');
-  expect(await css(page.locator('button:focus'), 'outline')).toContain('solid 3px');
+  await expectFocusRing(page.locator('button:focus'));
 });
 
 test('choice-group: toque em qualquer ponto do cartão escolhe, e a escolha não depende só da cor', async ({ page }) => {
