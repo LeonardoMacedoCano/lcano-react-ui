@@ -251,3 +251,71 @@ test('button: reage ao mouse, e o bloqueado não aceita clique', async ({ page }
   await expect.poll(() => css(button, 'opacity')).toBe('0.85');
   await expect(page.getByRole('button', { name: 'bloqueado' }).first()).toBeDisabled();
 });
+
+test('button com size: altura mínima para toque', async ({ page }) => {
+  await open(page, 'button-tamanhos');
+  const buttons = await page.getByRole('button').all();
+  const boxes = await Promise.all(buttons.map(box));
+  expect(boxes.map((b) => Math.round(b.height))).toEqual([44, 44, 44, 56, 56, 56, 64, 64, 64]);
+  expect(boxes.filter((_, i) => i % 3 === 2).map((b) => Math.round(b.width))).toEqual([44, 56, 64]);
+});
+
+test('foco aparece com o teclado e não com o mouse', async ({ page }) => {
+  await open(page, 'button-tamanhos');
+  const button = page.getByRole('button').first();
+  await button.click();
+  expect(await css(button, 'outline-style')).toBe('none');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(button).toBeFocused();
+  expect(await css(button, 'outline')).toContain('solid 3px');
+  await open(page, 'search-pagination');
+  await page.keyboard.press('Tab');
+  expect(await css(page.locator('button:focus'), 'outline')).toContain('solid 3px');
+});
+
+test('choice-group: toque em qualquer ponto do cartão escolhe, e a escolha não depende só da cor', async ({ page }) => {
+  await open(page, 'choice-group');
+  const card = page.locator('label').nth(1);
+  const r = await box(card);
+  expect(r.height).toBeGreaterThanOrEqual(56);
+  await card.click({ position: { x: 4, y: 4 } });
+  await expect(page.getByRole('radio', { name: 'Escuro' })).toBeChecked();
+  await expect(card.locator('svg')).toBeVisible();
+  await expect(page.locator('label').nth(0).locator('svg')).toBeHidden();
+  expect((await box(card)).width).toBe(r.width);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: /comprido/ })).toBeChecked();
+});
+
+test('code-input: corrigir no meio mantém o cursor', async ({ page }) => {
+  await open(page, 'code-input');
+  const input = page.getByLabel('Código');
+  await input.focus();
+  await page.keyboard.press('Home');
+  await page.keyboard.type('x-y');
+  await expect(input).toHaveValue('XYAB12');
+  expect(await input.evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(2);
+});
+
+test('modal com trapFocus: Tab não sai do modal e Esc devolve o foco', async ({ page }) => {
+  await open(page, 'modal-teclado');
+  await page.getByRole('button', { name: 'Abrir' }).click();
+  await expect(page.getByRole('dialog')).toBeFocused();
+  const visited: (string | null)[] = [];
+  for (let i = 0; i < 4; i += 1) {
+    await page.keyboard.press('Tab');
+    visited.push(await page.evaluate(() => document.activeElement!.closest('[role="dialog"]') && document.activeElement!.tagName));
+  }
+  expect(visited).toEqual(['BUTTON', 'INPUT', 'BUTTON', 'BUTTON']);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Abrir' })).toBeFocused();
+});
+
+test('loading: não gira para quem pediu menos movimento', async ({ page }) => {
+  await open(page, 'loading');
+  await expect(page.locator('svg.spin')).toBeVisible();
+  expect(await css(page.locator('svg.spin'), 'animation-name')).toBe('rotateRightLeft');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await css(page.locator('svg.spin'), 'animation-name')).toBe('none');
+});

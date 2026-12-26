@@ -21,6 +21,7 @@ hook.
 | `cancelLabel` | `string` | no | `'CANCELAR'` | Cancel button label. |
 | `confirmButtonProps` | `React.ComponentProps<typeof Button>` | no | — | Extra props merged into the confirm `Button`. |
 | `cancelButtonProps` | `React.ComponentProps<typeof Button>` | no | — | Extra props merged into the cancel `Button`. |
+| `closeOnEsc`, `trapFocus` | `boolean` | no | `false` | See [`Modal`](../Modal/README.md). Escape cancels. |
 
 ## Usage
 

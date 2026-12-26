@@ -1,7 +1,7 @@
 # Hooks
 
 Two imperative helpers, each pairing a hook with the component it renders internally, plus
-three standalone hooks with no rendered UI of their own.
+four standalone hooks with no rendered UI of their own.
 
 ## `useConfirmModal`
 
@@ -172,3 +172,15 @@ const { value: quality, updateValue: setQuality } = useSyncedPreference<Graphics
 - `onSaved` is your hook into "the server responded with something extra" (like newly
   unlocked achievements) — there's no built-in notification mechanism, wire it to your own
   toast/queue.
+
+## `usePrefersReducedMotion`
+
+`true` when the person asked their system for less motion. Follows the setting if it changes.
+
+```tsx
+import { usePrefersReducedMotion } from 'lcano-react-ui';
+
+const reduced = usePrefersReducedMotion();
+
+<Confetti animated={!reduced} />
+```

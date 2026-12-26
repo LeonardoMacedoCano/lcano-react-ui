@@ -9,6 +9,7 @@ import {
 import { Container } from '../Container';
 import { Stack } from '../Stack';
 import { Locale, PagedResponse } from '../../types';
+import { focusRing } from '../../utils';
 
 export interface SearchPaginationProps {
   page: PagedResponse<any>;
@@ -200,6 +201,8 @@ const ControlButton = styled.button`
   border: none;
   border-radius: 4px;
   cursor: inherit;
+
+  ${focusRing}
 `;
 
 const PageIndicator = styled.span`

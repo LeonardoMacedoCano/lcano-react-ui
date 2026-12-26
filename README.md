@@ -47,8 +47,14 @@ interface AppTheme {
     tertiary: string;
     quaternary: string;
     white: string;
-    // + black, gray, success, info, warning, and any custom keys
+    // + black, gray, success, info, warning, on<Variant> and any custom keys
     [key: string]: string;
+  };
+  metrics?: {
+    fontFamily?: string;
+    radius?: string;                                       // buttons and form controls
+    controlHeight?: { md?: string; lg?: string; xl?: string };
+    focusWidth?: string;                                   // keyboard focus ring
   };
 }
 ```
@@ -58,6 +64,11 @@ Components with a `variant`/`variantColor` prop (`VariantColor` = `'primary' | '
 at render time — any theme object with those keys works, including one built by your own app
 (see [`ThemeSelector`](src/components/ThemeSelector/README.md) for switching between several
 themes at runtime).
+
+Text over a variant uses `white`. When a variant is too light for that, set its `on` color —
+`onQuaternary: '#1a1a1a'` for `quaternary`, and so on. `getOnColor(theme, variant)` resolves it, and
+`focusRing` is the keyboard focus style, both exported for your own components. `metrics` applies
+to `Button`, `TextField`, `CodeInput` and `ChoiceGroup`; everything in it is optional.
 
 ## Quick start
 
@@ -88,6 +99,8 @@ gotchas/dependencies.
 | [BadgeCard](src/components/BadgeCard/README.md) | Icon-tile list card for achievements/badges/collectibles |
 | [Breadcrumb](src/components/Breadcrumb/README.md) | Scrollable breadcrumb trail |
 | [Button](src/components/Button/README.md) | Themed icon/label button |
+| [ChoiceGroup](src/components/ChoiceGroup/README.md) | Single choice from large cards, on native radios |
+| [CodeInput](src/components/CodeInput/README.md) | Short access code input |
 | [ConfirmModal](src/components/ConfirmModal/README.md) | Preconfigured confirm/cancel modal |
 | [Container](src/components/Container/README.md) | Generic themed `<div>` layout primitive |
 | [DragDropFile](src/components/DragDropFile/README.md) | Single-file drag-and-drop upload zone |
@@ -102,6 +115,7 @@ gotchas/dependencies.
 | [OptionGrid](src/components/OptionGrid/README.md) | Grid of selectable option cards, optional color swatch |
 | [PaginatedGrid](src/components/PaginatedGrid/README.md) | CSS grid that paginates itself by row count |
 | [Panel](src/components/Panel/README.md) | Titled content card with header/body/footer |
+| [ProgressSteps](src/components/ProgressSteps/README.md) | One dot per finished step |
 | [QrCode](src/components/QrCode/README.md) | Inline SVG QR code |
 | [RailTabsNav](src/components/RailTabsNav/README.md) | App nav: icon rail on wide/landscape screens, labeled bottom tabs on narrow ones |
 | [SearchFilterRSQL](src/components/SearchFilterRSQL/README.md) | RSQL filter builder |
@@ -112,6 +126,7 @@ gotchas/dependencies.
 | [SummaryCard](src/components/SummaryCard/README.md) | Small KPI/metric card |
 | [Table](src/components/Table/README.md) | Data table with columns, pagination, row actions, responsive stacking |
 | [Tabs](src/components/Tabs/README.md) | Uncontrolled tab bar |
+| [TextField](src/components/TextField/README.md) | Labeled text input with help and error messages |
 | [ThemeFavicon](src/components/ThemeFavicon/README.md) | Favicon that follows the active theme |
 | [ThemeSelector](src/components/ThemeSelector/README.md) | Theme picker grid |
 | [ToastNotification](src/components/ToastNotification/README.md) | Single toast card |
@@ -121,7 +136,7 @@ gotchas/dependencies.
 ## Hooks & contexts
 
 - [`useConfirmModal`, `useCopyFeedback`, `useFullscreen`, `useMediaQuery`,
-  `useSyncedPreference`](src/hooks/README.md) — imperative helpers for `ConfirmModal` and
+  `usePrefersReducedMotion`, `useSyncedPreference`](src/hooks/README.md) — imperative helpers for `ConfirmModal` and
   clipboard copy feedback, fullscreen toggling, media-query matching, and a local-first
   preference synced with a server endpoint.
 - [`ContextMessageProvider` / `useMessage`](src/contexts/README.md) — app-wide toast queue.

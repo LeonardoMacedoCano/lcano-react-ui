@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { getVariantColor } from "../../utils";
+import { getOnColor, getVariantColor } from "../../utils";
 
 export interface ToggleSwitchOption<T extends string> {
   label: string;
@@ -33,6 +33,7 @@ const ToggleSwitch = <T extends string,>({
         key={opt.value}
         type="button"
         $active={value === opt.value}
+        aria-pressed={value === opt.value}
         onClick={() => onChange(opt.value)}
       >
         {opt.label}
@@ -73,12 +74,12 @@ const ToggleButtonStyled = styled.button<{ $active: boolean }>`
   text-align: center;
   font-size: 14px;
   font-weight: ${({ $active }) => ($active ? 600 : 400)};
-  color: ${({ theme, $active }) => ($active ? theme.colors.white : theme.colors.tertiary)};
+  color: ${({ theme, $active }) => ($active ? getOnColor(theme, "quaternary") : theme.colors.tertiary)};
   background-color: ${({ theme, $active }) => ($active ? getVariantColor(theme, "quaternary") : "transparent")};
   transition: background-color 0.2s ease, color 0.2s ease;
 
   &:hover {
-    color: ${({ theme }) => theme.colors.white};
+    color: ${({ theme, $active }) => ($active ? getOnColor(theme, "quaternary") : theme.colors.white)};
     background-color: ${({ theme, $active }) => ($active ? getVariantColor(theme, "quaternary") : theme.colors.secondary)};
   }
 `;

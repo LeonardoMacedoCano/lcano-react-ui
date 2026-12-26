@@ -16,6 +16,10 @@ const svgAnimation = `
   .spin {
     animation: rotateRightLeft 4s ease-in-out infinite;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spin { animation: none; }
+  }
 `;
 
 const LOADING_DELAY = 100;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import styled from 'styled-components';
+import { getOnColor } from '../../utils';
 
 export interface RailTabsNavSubItem {
   id: string;
@@ -251,7 +252,7 @@ const RailButton = styled.button<{ $selected: boolean }>`
   border-radius: 8px;
   font-size: 22px;
   line-height: 1;
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme, $selected }) => ($selected ? getOnColor(theme, 'quaternary') : theme.colors.white)};
   background-color: ${({ theme, $selected }) =>
     $selected ? theme.colors.quaternary : 'transparent'};
   transition: background-color 0.15s ease;
@@ -272,7 +273,7 @@ const TabButton = styled.button<{ $selected: boolean }>`
   min-width: 48px;
   padding: 8px 4px;
   border-radius: 8px;
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme, $selected }) => ($selected ? getOnColor(theme, 'quaternary') : theme.colors.white)};
   background-color: ${({ theme, $selected }) =>
     $selected ? theme.colors.quaternary : 'transparent'};
   transition: background-color 0.15s ease;
@@ -340,7 +341,7 @@ const SubmenuItem = styled.button<{ $active: boolean }>`
   border-radius: 6px;
   font-size: 14px;
   font-weight: ${({ $active }) => ($active ? 700 : 500)};
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme, $active }) => ($active ? getOnColor(theme, 'quaternary') : theme.colors.white)};
   background-color: ${({ theme, $active }) => ($active ? theme.colors.quaternary : 'transparent')};
   transition: background-color 0.15s ease;
 

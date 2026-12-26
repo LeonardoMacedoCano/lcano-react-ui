@@ -1,7 +1,8 @@
 import React from 'react';
 import styled, { css } from 'styled-components';
-import { convertReactStyleToCSSObject, getVariantColor } from '../../utils';
-import { VariantColor } from '../../types';
+import { convertReactStyleToCSSObject, focusRing, getOnColor, getVariantColor } from '../../utils';
+import { CONTROL_FONT_SIZE, CONTROL_PADDING, getControlHeight, getControlRadius } from '../../utils/ControlSizeUtils';
+import { ControlSize, VariantColor } from '../../types';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: VariantColor;
@@ -11,6 +12,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   description?: string;
   hint?: string;
   disabledHover?: boolean;
+  /** Touch-friendly size. Without it, the button is as tall as its content. */
+  size?: ControlSize;
   style?: React.CSSProperties;
 }
 
@@ -23,6 +26,7 @@ const Button: React.FC<ButtonProps> = ({
   hint,
   disabled,
   disabledHover,
+  size,
   style,
   ...props
 }) => {
@@ -36,10 +40,11 @@ const Button: React.FC<ButtonProps> = ({
       title={hint}
       disabled={disabled}
       $disabledHover={disabledHover}
+      $size={size}
       {...props}
     >
       {icon && <IconWrapper>{icon}</IconWrapper>}
-      {description && <Description>{description}</Description>}
+      {description && <Description $spaced={!size || !!icon}>{description}</Description>}
     </StyledButton>
   );
 };
@@ -52,6 +57,7 @@ interface StyledButtonProps {
   $height?: string;
   $hasDescription?: boolean;
   $disabledHover?: boolean;
+  $size?: ControlSize;
   $customStyle?: React.CSSProperties;
 }
 
@@ -59,14 +65,24 @@ const getButtonVariantStyles = (variant: StyledButtonProps['$variant'], theme: a
   if (!variant) return '';
   return css`
     background-color: ${getVariantColor(theme, variant)};
-    color: ${theme.colors.white};
+    color: ${getOnColor(theme, variant)};
   `;
 };
+
+const sizeStyles = css<StyledButtonProps>`
+  ${({ $size, $hasDescription, theme }) => $size && css`
+    min-width: ${getControlHeight(theme, $size)};
+    min-height: ${getControlHeight(theme, $size)};
+    padding: ${$hasDescription ? `8px ${CONTROL_PADDING[$size]}` : '0'};
+    font-size: ${CONTROL_FONT_SIZE[$size]};
+  `}
+`;
 
 const StyledButton = styled.button<StyledButtonProps>`
   box-sizing: border-box;
   border: ${({ $hasDescription, theme }) => ($hasDescription ? `1px solid ${theme.colors.gray}` : 'none')};
-  border-radius: 6px;
+  border-radius: ${({ theme }) => getControlRadius(theme)};
+  ${({ theme }) => theme.metrics?.fontFamily && css`font-family: ${theme.metrics.fontFamily};`}
   padding: ${({ $hasDescription }) => ($hasDescription ? '8px 16px' : '0')};
   font-size: 0.95em;
   font-weight: 600;
@@ -84,6 +100,10 @@ const StyledButton = styled.button<StyledButtonProps>`
     opacity: ${props => (props.$disabledHover ? '1' : '0.85')};
   }
 
+  ${focusRing}
+
+  ${sizeStyles}
+
   ${({ $variant, theme }) => getButtonVariantStyles($variant, theme)}
 
   ${props => props.$customStyle && css`${convertReactStyleToCSSObject(props.$customStyle)}`}
@@ -95,6 +115,6 @@ const IconWrapper = styled.span`
   justify-content: center;
 `;
 
-const Description = styled.span`
-  margin-left: 8px;
+const Description = styled.span<{ $spaced: boolean }>`
+  margin-left: ${({ $spaced }) => ($spaced ? '8px' : '0')};
 `;

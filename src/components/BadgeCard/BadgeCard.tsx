@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import styled from 'styled-components';
+import { focusRing } from '../../utils';
 
 const DEFAULT_DENSE_BELOW = '500px';
 
@@ -71,6 +72,8 @@ export const BadgeCardContainer = styled.div<{ $active: boolean; $clickable: boo
   @media (max-height: ${({ $denseBelow }) => $denseBelow}) {
     height: 96px;
   }
+
+  ${focusRing}
 `;
 
 export const BadgeCardIcon = styled.div<{ $denseBelow: string }>`

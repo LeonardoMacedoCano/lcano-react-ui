@@ -16,7 +16,8 @@ import {
   formatDateToBrString, formatDateToYMDString, formatDateToYMString, formatFieldValueToString, formatGroupedNumber,
   formatIsoDateToBrDate, formatNumericInputWithLimits, getOperators, getVariantColor, isDateValid, paginateClientSide,
   parseDateStringToDate, parseShortStringToDateTime, sanitizeNumericInput, useConfirmModal, useCopyFeedback, useFullscreen,
-  useMediaQuery, useMessage, useSyncedPreference, useToastStack,
+  useMediaQuery, useMessage, useSyncedPreference, useToastStack, ChoiceGroup, CodeInput, ProgressSteps, TextField, getOnColor,
+  usePrefersReducedMotion,
 } from '../../index';
 import type {
   AccountSummaryProps, AccountSummaryUser, ActionButtonProps, AppTheme, BadgeCardProps, BooleanField, BreadcrumbItem,
@@ -30,7 +31,8 @@ import type {
   SummaryCardProps, TableActionsProps, TabsProps, Tema, ThemeFaviconProps, ThemeSelectorOption, ThemeSelectorProps,
   ToastNotificationProps, ToastStackItem, ToastStackProps, ToastType, ToastVariant, ToggleSwitchOption, ToggleSwitchProps,
   UseConfirmModalResult, UseCopyFeedbackOptions, UseCopyFeedbackResult, UseFullscreenResult, UseSyncedPreferenceOptions,
-  UseSyncedPreferenceResult, VariantColor, VariantProps,
+  UseSyncedPreferenceResult, VariantColor, VariantProps, AppThemeMetrics, ChoiceGroupOption, ChoiceGroupProps, CodeInputProps,
+  ControlSize, ProgressStepsProps, TextFieldProps,
 } from '../../index';
 
 type Item = { id: number; name: string };
@@ -40,6 +42,7 @@ declare const text: string;
 declare const bool: boolean;
 declare const variant: 'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'success' | 'info' | 'warning';
 declare const locale: 'pt' | 'en';
+declare const size: 'md' | 'lg' | 'xl';
 declare const fieldType: 'STRING' | 'NUMBER' | 'BOOLEAN' | 'DATE' | 'MONTH' | 'SELECT';
 declare const align: 'left' | 'center' | 'right';
 const style: CSSProperties = {};
@@ -96,6 +99,10 @@ export const minimal = (
     <ToastStackProvider>{node}</ToastStackProvider>
     <ToastStack />
     <ToggleSwitch optionA={{ label: 'a', value: 'a' }} optionB={{ label: 'b', value: 'b' }} value="a" onChange={run} />
+    <TextField label="a" value="a" />
+    <CodeInput label="a" value="a" onChange={run} />
+    <ChoiceGroup label="a" options={[{ value: 'a', label: 'a' }]} onChange={run} />
+    <ProgressSteps label="a" current={1} total={1} />
   </>
 );
 
@@ -106,8 +113,8 @@ export const complete = (
     <BadgeCard icon={node} title="a" description={node} meta={node} active={bool} onClick={run} height="a" denseBelow="a" />
     <Breadcrumb items={[{ label: 'a', path: 'a' }]} LinkComponent="a" />
     <Breadcrumb items={[]} LinkComponent={null} />
-    <Button variant={variant} description="a" width="a" height="a" icon={node} hint="a" disabledHover={bool} style={style} type="submit" disabled={bool} onClick={(e) => e.stopPropagation()} aria-label="a" />
-    <ConfirmModal isOpen={bool} title="a" content={node} onClose={run} onConfirm={run} modalWidth="a" variantPrimary={variant} variantSecondary={variant} confirmLabel="a" cancelLabel="a" confirmButtonProps={{ disabled: bool }} cancelButtonProps={{ width: 'a' }} />
+    <Button variant={variant} description="a" width="a" height="a" icon={node} hint="a" disabledHover={bool} size={size} style={style} type="submit" disabled={bool} onClick={(e) => e.stopPropagation()} aria-label="a" />
+    <ConfirmModal isOpen={bool} title="a" content={node} onClose={run} onConfirm={run} modalWidth="a" variantPrimary={variant} variantSecondary={variant} confirmLabel="a" cancelLabel="a" confirmButtonProps={{ disabled: bool }} cancelButtonProps={{ width: 'a' }} closeOnEsc={bool} trapFocus={bool} />
     <Container width="a" height="a" maxWidth="a" margin="a" padding="a" backgroundColor="a" variantColor={variant} style={style}>{node}</Container>
     <DragDropFile onFileChange={(f: File | null) => f} acceptedFileFormats={['a']} />
     <FieldTextArea value="a" variant={variant} description="a" hint="a" editable={bool} width="a" maxWidth="a" maxLength={1} minRows={1} inline={bool} padding="a" placeholder="a" onUpdate={(v: string) => v} />
@@ -118,7 +125,7 @@ export const complete = (
     <IconButton icon={node} label="a" onClick={run} active={bool} />
     <ImagePicker icon={node} imageUrl="a" onChange={(f: File) => f} size="a" borderColor="a" isLoading={bool} />
     <Loading isLoading={bool} />
-    <Modal isOpen={bool} title="a" content={node} onClose={run} variant={variant} actions={node} showCloseButton={bool} closeButtonSize="a" closeButtonHint="a" modalWidth="a" maxWidth="a" modalHeight="a" icon={node} denseBelow="a" />
+    <Modal isOpen={bool} title="a" content={node} onClose={run} variant={variant} actions={node} showCloseButton={bool} closeButtonSize="a" closeButtonHint="a" modalWidth="a" maxWidth="a" modalHeight="a" icon={node} denseBelow="a" closeOnEsc={bool} trapFocus={bool} />
     <OptionGrid options={[{ id: 'a', label: 'a', description: 'a', swatch: ['a'] }]} value="a" onChange={(id: 'a') => id} locale={locale} minItemWidth="a" />
     <PaginatedGrid items={[item]} keyExtractor={(i) => String(i.id)} renderItem={(i) => i.name} emptyMessage="a" rowsPerPage={1} minItemWidth="a" />
     <Panel title={node} footer={node} width="a" maxWidth="a" padding="a" transparent={bool} actionButton={node} style={style} denseBelow="a">{node}</Panel>
@@ -142,6 +149,10 @@ export const complete = (
     <ToastNotification type={bool ? 'error' : bool ? 'success' : 'info'} message="a" onClose={run} />
     <ToastStack onItemClick={(i: ToastStackItem) => [i.icon, i.title, i.description, i.eyebrow]} autoDismissMs={1} locale={locale} />
     <ToggleSwitch optionA={{ label: 'a', value: 'a' }} optionB={{ label: 'b', value: 'b' }} value="a" width="a" maxWidth="a" bordered={bool} transparent={bool} onChange={(v: string) => v} />
+    <TextField label="a" value="a" onChange={(v: string) => v} error="a" helperText="a" size={size} width="a" id="a" type="email" placeholder="a" maxLength={1} disabled={bool} required={bool} onBlur={run} ref={(el: HTMLInputElement | null) => { el; }} />
+    <CodeInput label="a" value="a" onChange={(v: string) => v} onComplete={(v: string) => v} length={1} allowedChars="a" error="a" helperText="a" size={size} width="a" disabled={bool} autoFocus={bool} />
+    <ChoiceGroup label="a" options={[{ value: 'a', label: 'a', icon: node, disabled: bool }]} value={bool ? 'a' : undefined} onChange={(v: 'a') => v} size={size} direction={bool ? 'row' : 'column'} disabled={bool} />
+    <ProgressSteps label="a" current={1} total={1} locale={locale} size="a" />
   </>
 );
 
@@ -152,7 +163,7 @@ export const Calls = () => {
   useCopyFeedback();
   useCopyFeedback({});
   const fullscreen: { isFullscreen: boolean; isSupported: boolean; toggle: () => void } = useFullscreen();
-  const media: boolean = useMediaQuery('a');
+  const media: boolean = useMediaQuery('a') || usePrefersReducedMotion();
   const message = useMessage();
   message.showError(text); message.showSuccess(text); message.showInfo(text); message.showErrorWithLog(text, new Error());
   const synced: { value: number; updateValue: (n: number) => void } = useSyncedPreference<number>({
@@ -171,7 +182,7 @@ export const Calls = () => {
     formatDateToBrString(undefined), formatDateToBrString(new Date()), formatDateToYMDString(undefined), formatDateToYMString(undefined),
     formatFieldValueToString(fieldType, 1), formatGroupedNumber(1, locale, 1), formatGroupedNumber(text), formatIsoDateToBrDate(text),
     formatNumericInputWithLimits(text, 1, 1, 1, 1), formatNumericInputWithLimits(text, 1, 1), sanitizeNumericInput(text, 1, 1, 1, 1), sanitizeNumericInput(text, 1, 1),
-    parseShortStringToDateTime(undefined), getVariantColor({ colors: {} }, variant), getVariantColor({ colors: {} }),
+    parseShortStringToDateTime(undefined), getVariantColor({ colors: {} }, variant), getVariantColor({ colors: {} }), getOnColor({ colors: {} }, variant),
   ];
   const booleans: (boolean | Promise<boolean>)[] = [isDateValid(1), copyToClipboard(text)];
   const date: Date = parseDateStringToDate(text);
@@ -182,7 +193,7 @@ export const Calls = () => {
 };
 
 /** Tipos com campos que os projetos leem ou montam direto. */
-export const theme: AppTheme & DefaultTheme = { title: 'a', colors: { primary: 'a', secondary: 'a', tertiary: 'a', quaternary: 'a', white: 'a', outra: 'a' } };
+export const theme: AppTheme & DefaultTheme = { title: 'a', colors: { primary: 'a', secondary: 'a', tertiary: 'a', quaternary: 'a', white: 'a', outra: 'a', onQuaternary: 'a' }, metrics: { fontFamily: 'a', radius: 'a', controlHeight: { md: 'a', lg: 'a', xl: 'a' }, focusWidth: 'a' } };
 export const themeMinimal: AppTheme = { colors: { primary: 'a', secondary: 'a', tertiary: 'a', quaternary: 'a', white: 'a' } };
 export const toastVariants: ToastVariant[] = ['warning', 'success', 'info'];
 export const provider: MessageProviderProps = { children: node };
@@ -205,5 +216,6 @@ export type ExportedTypes = [
   SelectField, SideNavItem, SideNavProps, StackProps, StringField, SummaryCardProps, TabsProps, ThemeFaviconProps, ThemeSelectorOption,
   ThemeSelectorProps, ToastNotificationProps, ToastStackProps, ToastType, ToastVariant, ToggleSwitchOption<'a'>, ToggleSwitchProps<'a'>,
   UseConfirmModalResult, UseCopyFeedbackOptions, UseCopyFeedbackResult, UseFullscreenResult, UseSyncedPreferenceOptions<number>,
-  UseSyncedPreferenceResult<number>, VariantColor, VariantProps,
+  UseSyncedPreferenceResult<number>, VariantColor, VariantProps, AppThemeMetrics, ChoiceGroupOption<'a'>, ChoiceGroupProps<'a'>, CodeInputProps,
+  ControlSize, ProgressStepsProps, TextFieldProps,
 ];
