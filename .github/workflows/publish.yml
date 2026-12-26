@@ -15,6 +15,10 @@ jobs:
   publish:
     needs: verify
     runs-on: ubuntu-latest
+    # O npm reconhece este workflow pelo Trusted Publisher, sem token guardado. Renomear este arquivo exige refazer o cadastro no npm.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,13 +32,10 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
+          node-version: 24 # o Trusted Publisher exige npm 11.5.1 ou mais novo
 
       - run: npm ci
 
       - run: npm run build
 
       - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

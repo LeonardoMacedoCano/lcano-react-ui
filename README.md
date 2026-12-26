@@ -200,6 +200,8 @@ git tag v2.5.0 && git push origin v2.5.0   # same number as package.json
 ```
 
 The tag publishes to npm, as long as it points to a commit on `main` and matches `package.json`.
+Publishing uses npm's [Trusted Publisher](https://docs.npmjs.com/trusted-publishers), registered for
+`publish.yml` in the package settings on npm, so there is no token to renew.
 
 ## License
 
