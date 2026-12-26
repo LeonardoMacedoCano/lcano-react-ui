@@ -5,13 +5,26 @@ on:
     tags:
       - "v*"
 
+permissions:
+  contents: read
+
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: verify
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Conferir se a tag está na main e bate com a versão
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::A tag não aponta para um commit da main"; exit 1; }
+          VERSAO="v$(node -p "require('./package.json').version")"
+          [ "$VERSAO" = "$GITHUB_REF_NAME" ] || { echo "::error::Tag $GITHUB_REF_NAME diferente do package.json ($VERSAO)"; exit 1; }
 
       - uses: actions/setup-node@v4
         with:

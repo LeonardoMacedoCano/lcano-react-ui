@@ -12,7 +12,9 @@
   "scripts": {
     "build": "rm -rf dist && rollup -c",
     "prepare": "npm run build",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run build && npm test"
   },
   "repository": {
     "type": "git",

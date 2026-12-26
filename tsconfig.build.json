@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "noEmitOnError": true,
     "module": "ESNext",
     "target": "ESNext",
     "jsx": "react-jsx",

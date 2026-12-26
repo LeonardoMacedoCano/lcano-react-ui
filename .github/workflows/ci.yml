@@ -5,19 +5,39 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  testes:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - run: npm ci
 
-      - run: npm run build
+      - run: npm run verify
 
-      - run: npm test
+  # Única verificação exigida para liberar o merge. Todo job novo precisa entrar em "needs".
+  # "if: always()" é obrigatório: sem ele, um job que falha deixa este como "pulado", e o GitHub trata pulado como aprovado.
+  verificacao:
+    if: always()
+    needs: [testes]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exigir sucesso de todos os jobs
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          for r in $RESULTADOS; do
+            [ "$r" = "success" ] || { echo "::error::Há verificação que não passou"; exit 1; }
+          done
