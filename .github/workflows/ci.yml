@@ -26,11 +26,23 @@ jobs:
 
       - run: npm run verify
 
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Traz o navegador pronto. A versão precisa ser a mesma de @playwright/test no package.json.
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: npm ci
+
+      - run: npx playwright test
+
   # Única verificação exigida para liberar o merge. Todo job novo precisa entrar em "needs".
   # "if: always()" é obrigatório: sem ele, um job que falha deixa este como "pulado", e o GitHub trata pulado como aprovado.
   verificacao:
     if: always()
-    needs: [testes]
+    needs: [testes, navegador]
     runs-on: ubuntu-latest
     steps:
       - name: Exigir sucesso de todos os jobs

@@ -15,7 +15,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "verify": "npm run typecheck && npm run build && npm run test:coverage"
+    "verify": "npm run typecheck && npm run build && npm run test:coverage",
+    "gallery": "vite --config browser/vite.config.ts",
+    "test:browser": "npm run build && playwright test"
   },
   "repository": {
     "type": "git",
