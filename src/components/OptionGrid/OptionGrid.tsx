@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 import { Locale } from '../../types';
+import { getOnColor } from '../../utils';
 
 export interface OptionGridOption<T extends string> {
   id: T;
@@ -29,7 +30,7 @@ const OptionGrid = <T extends string>({ options, value, onChange, locale = 'pt',
       {options.map((option) => {
         const active = option.id === value;
         return (
-          <OptionGridCard key={option.id} type="button" $active={active} onClick={() => onChange(option.id)}>
+          <OptionGridCard key={option.id} type="button" $active={active} aria-pressed={active} onClick={() => onChange(option.id)}>
             {option.swatch && (
               <OptionGridSwatch>
                 {option.swatch.map((color, i) => (
@@ -97,5 +98,5 @@ export const OptionGridBadge = styled.span`
   font-weight: bold;
   text-transform: uppercase;
   background-color: ${({ theme }) => theme.colors.quaternary};
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme }) => getOnColor(theme, 'quaternary')};
 `;

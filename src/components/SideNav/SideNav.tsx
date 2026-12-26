@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import styled from 'styled-components';
+import { getOnColor } from '../../utils';
 import { IconButton } from '../IconButton';
 
 export interface SideNavItem {
@@ -163,10 +164,11 @@ const NavButton = styled.button<{ $active?: boolean }>`
   padding: 10px 12px;
   border-radius: 6px;
   font-weight: bold;
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme, $active }) => ($active ? getOnColor(theme, 'quaternary') : theme.colors.white)};
   background-color: ${({ theme, $active }) => ($active ? theme.colors.quaternary : 'transparent')};
 
   &:hover {
+    color: ${({ theme }) => theme.colors.white};
     background-color: ${({ theme }) => theme.colors.secondary};
   }
 `;

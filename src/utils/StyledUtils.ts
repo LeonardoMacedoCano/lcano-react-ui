@@ -1,4 +1,4 @@
-import { CSSObject } from 'styled-components';
+import { css, type CSSObject } from 'styled-components';
 import { VariantColor } from '../types';
 
 export const convertReactStyleToCSSObject = (style: React.CSSProperties): CSSObject => {
@@ -29,3 +29,15 @@ export const getVariantColor = (theme: any, variant?: VariantProps['variant']) =
       return colors.defaultColor;
   }
 };
+
+/** Text color over a variant: `theme.colors.on<Variant>` when the theme defines it, `white` otherwise. */
+export const getOnColor = (theme: any, variant: VariantColor): string =>
+  theme.colors[`on${variant.charAt(0).toUpperCase()}${variant.slice(1)}`] ?? theme.colors.white;
+
+/** Outline shown only for keyboard focus. */
+export const focusRing = css`
+  &:focus-visible {
+    outline: ${({ theme }) => theme.metrics?.focusWidth ?? '3px'} solid ${({ theme }) => theme.colors.quaternary};
+    outline-offset: 2px;
+  }
+`;

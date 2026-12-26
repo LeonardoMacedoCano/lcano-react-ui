@@ -4,9 +4,10 @@ import {
   FaExclamationTriangle,
   FaTimes
 } from 'react-icons/fa';
-import { getVariantColor } from '../../utils';
+import { getOnColor, getVariantColor } from '../../utils';
 import { Button } from '../Button';
 import { VariantColor } from '../../types';
+import { useDialogKeyboard } from './useDialogKeyboard';
 
 const DEFAULT_DENSE_BELOW = '500px';
 
@@ -26,6 +27,10 @@ export interface ModalProps {
   icon?: React.ReactNode;
   /** Viewport height below which the header/content/actions padding shrinks (e.g. a phone in landscape). */
   denseBelow?: string;
+  /** Closes with the Escape key. With several modals open, only the last one opened reacts. */
+  closeOnEsc?: boolean;
+  /** Moves the focus into the modal, keeps Tab inside it and gives the focus back on close. */
+  trapFocus?: boolean;
 }
 
 const Modal: React.FC<ModalProps> = ({
@@ -43,12 +48,20 @@ const Modal: React.FC<ModalProps> = ({
   modalHeight = 'auto',
   icon = <FaExclamationTriangle />,
   denseBelow = DEFAULT_DENSE_BELOW,
+  closeOnEsc = false,
+  trapFocus = false,
 }) => {
+  const dialogRef = useDialogKeyboard({ isOpen, onClose, closeOnEsc, trapFocus });
+
   if (!isOpen) return null;
 
   return (
     <ModalOverlay $denseBelow={denseBelow} onClick={onClose}>
       <ModalContainer
+        ref={dialogRef}
+        role="dialog"
+        aria-label={title}
+        {...(trapFocus && { 'aria-modal': true, tabIndex: -1 })}
         onClick={(e) => e.stopPropagation()}
         $width={modalWidth}
         $maxWidth={maxWidth}
@@ -120,6 +133,10 @@ export const ModalContainer = styled.div<ModalContainerProps>`
   display: flex;
   flex-direction: column;
   overflow: hidden;
+
+  &:focus {
+    outline: none;
+  }
 `;
 
 interface ModalHeaderProps {
@@ -127,7 +144,7 @@ interface ModalHeaderProps {
   $denseBelow: string;
 }
 export const ModalHeader = styled.div<ModalHeaderProps>`
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ $variant, theme }) => getOnColor(theme, $variant)};
   background-color: ${({ $variant, theme }) => getVariantColor(theme, $variant)};
   display: flex;
   justify-content: space-between;
@@ -155,7 +172,7 @@ export const IconWrapper = styled.span`
 export const ModalTitle = styled.div`
   font-size: 1rem;
   font-weight: bold;
-  color: ${({ theme }) => theme.colors.white};
+  color: inherit;
 `;
 
 export const ModalContent = styled.div<{ $denseBelow: string }>`

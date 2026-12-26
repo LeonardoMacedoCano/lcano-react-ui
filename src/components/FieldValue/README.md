@@ -73,7 +73,7 @@ const [age, setAge] = useState<number>();
 - `type="MONTH"` is accepted for parsing/formatting purposes but renders the same as
   `STRING`/`NUMBER`; there's no dedicated month picker UI.
 - `type="NUMBER"` always renders as a text input (`inputMode="decimal"`) so it can display
-  grouped values; while focused it shows the raw editable number, and reformats on blur.
+  grouped values; while focused it shows the raw editable number, and reformats on blur. Both `,` and `.` work as the decimal separator.
   `onUpdate` still always receives a plain `"1234.56"`-style string regardless of `locale`.
 - Requires a styled-components `ThemeProvider` ancestor, see the
   [main README](../../../README.md#theming).

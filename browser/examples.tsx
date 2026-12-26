@@ -1,9 +1,10 @@
-import { useEffect, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import {
   AccountSummary, ActionButton, BadgeCard, Breadcrumb, Button, Column, ConfirmModal, Container, DragDropFile,
   FieldTextArea, FieldValue, HighlightBox, IconButton, ImagePicker, Loading, Modal, OptionGrid, PaginatedGrid, Panel,
   QrCode, RailTabsNav, SearchFilterRSQL, SearchPagination, SearchSelectField, SideNav, Stack, SummaryCard, Table, Tabs,
   ThemeSelector, ToastNotification, ToastStack, ToastStackProvider, ToggleSwitch, paginateClientSide, useToastStack,
+  ChoiceGroup, CodeInput, ProgressSteps, TextField,
   type VariantColor,
 } from 'lcano-react-ui';
 import type { ExampleId } from './ids';
@@ -28,12 +29,23 @@ const options = [{ id: 'a', label: 'Azul', description: 'Cor fria', swatch: ['#1
 const toasts = [{ icon: '★', title: 'Conquista', description: 'Descrição do aviso', eyebrow: 'Novo' }, { icon: '●', title: 'Simples' }];
 const Notify = () => { const { notify } = useToastStack(); useEffect(() => notify(toasts), [notify]); return null; };
 
+const sizes = ['md', 'lg', 'xl'] as const;
+const Choices = () => { const [value, setValue] = useState<string>(); return <ChoiceGroup label="Como prefere?" value={value} onChange={setValue} size="lg" options={[{ value: 'a', label: 'Claro', icon: '☀' }, { value: 'b', label: 'Escuro', icon: '☾' }, { value: 'c', label: 'Uma opção com texto bem mais comprido que as outras' }, { value: 'd', label: 'Bloqueada', disabled: true }]} />; };
+const Code = () => { const [value, setValue] = useState('AB12'); return <CodeInput label="Código" value={value} onChange={setValue} helperText="Seis letras ou números" />; };
+const KeyboardModal = () => { const [isOpen, setIsOpen] = useState(false); return <><Button description="Abrir" onClick={() => setIsOpen(true)} /><Modal isOpen={isOpen} title="Pelo teclado" closeOnEsc trapFocus onClose={() => setIsOpen(false)} content={<TextField label="Nome" value="" onChange={noop} />} actions={<Button description="Ok" variant="success" size="md" />} /></>; };
+
 export const examples: Record<ExampleId, ReactElement> = {
   'account-summary': <List><AccountSummary user={{ name: 'Pessoa Exemplo', email: 'pessoa@example.com', avatarUrl: avatar }} showEmail onLogout={noop} /><AccountSummary user={{ name: 'Só nome' }} onLogout={noop} locale="en" /></List>,
   'action-button': <ActionButton icon="+" hint="Ações" options={[{ icon: 'a', hint: 'Importar', action: noop }, { icon: 'b', hint: 'Novo', action: noop }]} />,
   'badge-card': <List><BadgeCard icon="★" title="Medalha" description="Descrição que ocupa espaço suficiente para quebrar em mais de uma linha no celular" meta="Hoje" onClick={noop} /><BadgeCard icon="○" title="Inativa" description="Curta" active={false} /></List>,
   breadcrumb: <Breadcrumb LinkComponent={Link} items={[{ label: 'Início', path: '/' }, { label: 'Cadastro', path: '/c' }, { label: 'Atual' }]} />,
   button: <List>{variants.map((v) => <Stack key={v} gap="8px" wrap><Button variant={v} description={v} /><Button variant={v} description="bloqueado" disabled /><Button variant={v} icon="★" width="36px" height="36px" hint="ícone" /><Button variant={v} icon="★" description="com ícone" /></Stack>)}<div><Button description="sem variante" /></div></List>,
+  'button-tamanhos': <List>{sizes.map((s) => <Stack key={s} gap="8px" wrap><Button size={s} variant="info" description={s} /><Button size={s} variant="success" icon="★" description="com ícone" /><Button size={s} icon="★" hint="ícone" variant="tertiary" /></Stack>)}</List>,
+  'choice-group': <Choices />,
+  'code-input': <Code />,
+  'modal-teclado': <KeyboardModal />,
+  'progress-steps': <List><ProgressSteps label="Progresso" current={3} total={8} /><ProgressSteps label="Muitos" current={10} total={60} size="24px" /></List>,
+  'text-field': <List>{sizes.map((s) => <TextField key={s} label={`Campo ${s}`} value="" placeholder="Digite" onChange={noop} size={s} helperText="Texto de ajuda" />)}<TextField label="Com erro" value="abc" onChange={noop} error="Preencha com pelo menos cinco letras" /><TextField label="Bloqueado" value="abc" disabled /></List>,
   'confirm-modal': <ConfirmModal isOpen title="Excluir registro" content="Deseja realmente excluir?" onClose={noop} onConfirm={noop} />,
   container: <List><Container variantColor="info" padding="8px">variante</Container><Container backgroundColor="#444" width="50%" margin="0 auto" padding="4px">medidas</Container></List>,
   'drag-drop-file': <DragDropFile onFileChange={noop} acceptedFileFormats={['image/png', 'text/csv']} />,

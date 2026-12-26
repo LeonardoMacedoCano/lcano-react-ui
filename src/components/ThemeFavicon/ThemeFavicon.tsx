@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { DefaultTheme, useTheme } from 'styled-components';
+import React, { useContext, useEffect } from 'react';
+import { DefaultTheme, ThemeContext } from 'styled-components';
 import { DEFAULT_THEME_SYSTEM } from '../../styles';
 
 export interface ThemeFaviconProps {
@@ -13,7 +13,8 @@ const defaultRenderSvg = (theme: DefaultTheme) => `
 `;
 
 const ThemeFavicon: React.FC<ThemeFaviconProps> = ({ renderSvg }) => {
-  const theme = useTheme() || DEFAULT_THEME_SYSTEM;
+  // useTheme() throws outside a ThemeProvider in styled-components 6; the context just comes back empty.
+  const theme = useContext(ThemeContext) || DEFAULT_THEME_SYSTEM;
 
   const svgContent = renderSvg ? renderSvg(theme) : defaultRenderSvg(theme);
 

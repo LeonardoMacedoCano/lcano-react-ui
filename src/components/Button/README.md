@@ -15,6 +15,7 @@ A themed button that works both as an icon-only button and as an icon+label butt
 | `description` | `string` | no | — | Label text. When set, the button also gets padding and a border. |
 | `hint` | `string` | no | — | Tooltip (`title`). |
 | `disabledHover` | `boolean` | no | `false` | When `true`, suppresses the opacity change on hover (useful for a button that looks disabled but must stay clickable/focusable). |
+| `size` | `'md' \| 'lg' \| 'xl'` | no | — | Touch-friendly minimum height (44, 56 or 64px) with matching font and padding. Unset = as tall as its content. |
 | `style` | `React.CSSProperties` | no | — | Extra inline styles, merged in after the variant styles. |
 | ...rest | `ButtonHTMLAttributes<HTMLButtonElement>` | no | — | Forwarded to the native `<button>` (`onClick`, `disabled`, `type`, ...). |
 
@@ -40,6 +41,7 @@ import { FaSave } from 'react-icons/fa';
 
 ## Notes
 
+- Keyboard focus shows a ring (`:focus-visible`); mouse clicks don't.
 - `VariantColor` is shared across the library (`Button`, `Container`, `Modal`,
   `HighlightBox`, `FieldValue`, `FieldTextArea`, ...) — it always maps to
   `theme.colors.<variant>`.

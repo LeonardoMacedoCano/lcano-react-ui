@@ -16,6 +16,10 @@ export interface ConfirmModalProps {
   cancelLabel?: string;
   confirmButtonProps?: React.ComponentProps<typeof Button>;
   cancelButtonProps?: React.ComponentProps<typeof Button>;
+  /** See `Modal`. Escape cancels. */
+  closeOnEsc?: boolean;
+  /** See `Modal`. */
+  trapFocus?: boolean;
 }
 
 const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -31,6 +35,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   cancelLabel = 'CANCELAR',
   confirmButtonProps,
   cancelButtonProps,
+  closeOnEsc,
+  trapFocus,
 }) => {
   const defaultButtonStyle: React.CSSProperties = {
     borderRadius: '5px',
@@ -66,6 +72,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
       maxWidth="85%"
       onClose={onClose}
       showCloseButton={false}
+      closeOnEsc={closeOnEsc}
+      trapFocus={trapFocus}
       actions={
         <>
           {renderButton(cancelLabel, variantSecondary, onClose, cancelButtonProps)}

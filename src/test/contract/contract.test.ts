@@ -12,6 +12,7 @@ const exported = [
   'IconButton', 'ImagePicker', 'Loading', 'Modal', 'OptionGrid', 'PaginatedGrid', 'Panel', 'QrCode', 'RailTabsNav',
   'SearchFilterRSQL', 'SearchPagination', 'SearchSelectField', 'SideNav', 'Stack', 'SummaryCard', 'Table', 'Tabs',
   'ThemeFavicon', 'ThemeSelector', 'ToastNotification', 'ToastStack', 'ToastStackProvider', 'ToggleSwitch',
+  'ChoiceGroup', 'CodeInput', 'ProgressSteps', 'TextField',
   // partes estilizadas que os projetos reaproveitam
   'BadgeCardBody', 'BadgeCardContainer', 'BadgeCardDescription', 'BadgeCardIcon', 'BadgeCardMeta', 'BadgeCardTitle',
   'CloseButton', 'IconButtonContainer', 'OptionGridBadge', 'OptionGridCard', 'OptionGridContainer', 'OptionGridDescription',
@@ -19,14 +20,14 @@ const exported = [
   'ToastCard', 'ToastContainer', 'ToastIcon', 'ToastMessage', 'ToastStackBody', 'ToastStackCardContainer',
   'ToastStackCloseButton', 'ToastStackContainer', 'ToastStackDescription', 'ToastStackEyebrow', 'ToastStackIcon', 'ToastStackTitle',
   // hooks
-  'useConfirmModal', 'useCopyFeedback', 'useFullscreen', 'useMediaQuery', 'useMessage', 'useSyncedPreference', 'useToastStack',
+  'useConfirmModal', 'useCopyFeedback', 'useFullscreen', 'useMediaQuery', 'useMessage', 'usePrefersReducedMotion', 'useSyncedPreference', 'useToastStack',
   // funções e constantes
   'BOOLEAN_OPERATORS', 'DATE_OPERATORS', 'DEFAULT_THEME_SYSTEM', 'NUMBER_OPERATORS', 'OPERATORS', 'PAGE_SIZE_COMPACT',
   'PAGE_SIZE_DEFAULT', 'SELECT_OPERATORS', 'STRING_OPERATORS', 'buildSearchSelectAdapter', 'convertReactStyleToCSSObject',
   'copyToClipboard', 'formatBooleanToSimNao', 'formatDateTimeToBrString', 'formatDateToBrString', 'formatDateToYMDString',
   'formatDateToYMString', 'formatFieldValueToString', 'formatGroupedNumber', 'formatIsoDateToBrDate',
   'formatNumericInputWithLimits', 'getOperators', 'getVariantColor', 'isDateValid', 'paginateClientSide',
-  'parseDateStringToDate', 'parseShortStringToDateTime', 'sanitizeNumericInput',
+  'parseDateStringToDate', 'parseShortStringToDateTime', 'sanitizeNumericInput', 'focusRing', 'getOnColor',
 ] as const;
 
 describe('contrato público', () => {

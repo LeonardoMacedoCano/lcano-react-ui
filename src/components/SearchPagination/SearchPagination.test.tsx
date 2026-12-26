@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { SearchPagination } from '.';
 import { renderThemed } from '../../test/render';
 import { paginateClientSide } from '../../utils';
@@ -25,4 +26,25 @@ it('nas pontas, bloqueia o que não faz sentido', () => {
   expect(screen.getByText('5 / 5')).toBeInTheDocument();
   [2, 3].forEach(click);
   expect(loadPage).not.toHaveBeenCalled();
+});
+
+it('funciona pelo teclado, pulando o que está bloqueado', async () => {
+  const loadPage = vi.fn();
+  renderThemed(<SearchPagination page={page(0)} loadPage={loadPage} />);
+  expect(screen.getByRole('button', { name: 'Primeira página' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
+  await userEvent.tab();
+  expect(screen.getByRole('button', { name: 'Próxima página' })).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  await userEvent.tab();
+  await userEvent.keyboard(' ');
+  expect(loadPage.mock.calls).toEqual([[1, 10], [4, 10]]);
+});
+
+it('um clique do mouse no botão pede a página uma vez só', async () => {
+  const loadPage = vi.fn();
+  renderThemed(<SearchPagination page={page(2)} loadPage={loadPage} locale="en" />);
+  await userEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+  expect(loadPage.mock.calls).toEqual([[1, 10]]);
+  expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['First page', 'Previous page', 'Next page', 'Last page']);
 });

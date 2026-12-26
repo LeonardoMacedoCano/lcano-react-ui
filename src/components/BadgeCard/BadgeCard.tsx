@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import styled from 'styled-components';
+import { focusRing } from '../../utils';
 
 const DEFAULT_DENSE_BELOW = '500px';
 
@@ -24,16 +25,32 @@ const BadgeCard = ({
   onClick,
   height = '150px',
   denseBelow = DEFAULT_DENSE_BELOW,
-}: BadgeCardProps) => (
-  <BadgeCardContainer $active={active} $clickable={!!onClick} $height={height} $denseBelow={denseBelow} onClick={onClick}>
-    <BadgeCardIcon $denseBelow={denseBelow}>{icon}</BadgeCardIcon>
-    <BadgeCardBody $denseBelow={denseBelow}>
-      <BadgeCardTitle>{title}</BadgeCardTitle>
-      <BadgeCardDescription>{description}</BadgeCardDescription>
-      {meta && <BadgeCardMeta>{meta}</BadgeCardMeta>}
-    </BadgeCardBody>
-  </BadgeCardContainer>
-);
+}: BadgeCardProps) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // A link or button inside the card handles its own keys.
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    onClick?.();
+  };
+
+  return (
+    <BadgeCardContainer
+      $active={active}
+      $clickable={!!onClick}
+      $height={height}
+      $denseBelow={denseBelow}
+      onClick={onClick}
+      {...(onClick && { role: 'button', tabIndex: 0, onKeyDown: handleKeyDown })}
+    >
+      <BadgeCardIcon $denseBelow={denseBelow}>{icon}</BadgeCardIcon>
+      <BadgeCardBody $denseBelow={denseBelow}>
+        <BadgeCardTitle>{title}</BadgeCardTitle>
+        <BadgeCardDescription>{description}</BadgeCardDescription>
+        {meta && <BadgeCardMeta>{meta}</BadgeCardMeta>}
+      </BadgeCardBody>
+    </BadgeCardContainer>
+  );
+};
 
 export default BadgeCard;
 
@@ -55,6 +72,8 @@ export const BadgeCardContainer = styled.div<{ $active: boolean; $clickable: boo
   @media (max-height: ${({ $denseBelow }) => $denseBelow}) {
     height: 96px;
   }
+
+  ${focusRing}
 `;
 
 export const BadgeCardIcon = styled.div<{ $denseBelow: string }>`
