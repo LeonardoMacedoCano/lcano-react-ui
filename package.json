@@ -17,7 +17,8 @@
     "test:coverage": "vitest run --coverage",
     "verify": "npm run typecheck && npm run build && npm run test:coverage",
     "gallery": "vite --config browser/vite.config.ts",
-    "test:browser": "npm run build && playwright test"
+    "test:browser": "npm run build && playwright test",
+    "consumer": "node consumers/check.mjs"
   },
   "repository": {
     "type": "git",

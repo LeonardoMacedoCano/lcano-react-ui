@@ -38,11 +38,50 @@ jobs:
 
       - run: npx playwright test
 
+  projetos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: exemplo com React 18, opcoes: consumers/app typecheck build test --react 18 }
+          - { nome: exemplo com React 19, opcoes: consumers/app typecheck build test --react 19 }
+          # Projetos públicos que usam a biblioteca, em um commit fixo: uma mudança neles não derruba este PR.
+          - nome: central-controle-web
+            repositorio: LeonardoMacedoCano/central-controle-web
+            commit: baf4d629fbad00907c9c344bf631351fdef7a9c7
+            opcoes: temp/projeto typecheck test build
+          - nome: pipehero
+            repositorio: LeonardoMacedoCano/pipehero
+            commit: afcc0c9d39f9c60419f317d72be3ca60ae1f73c6
+            opcoes: temp/projeto typecheck test build
+    name: projetos (${{ matrix.nome }})
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        if: matrix.repositorio
+        with:
+          repository: ${{ matrix.repositorio }}
+          ref: ${{ matrix.commit }}
+          path: temp/projeto
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run consumer -- ${{ matrix.opcoes }}
+
   # Única verificação exigida para liberar o merge. Todo job novo precisa entrar em "needs".
   # "if: always()" é obrigatório: sem ele, um job que falha deixa este como "pulado", e o GitHub trata pulado como aprovado.
   verificacao:
     if: always()
-    needs: [testes, navegador]
+    needs: [testes, navegador, projetos]
     runs-on: ubuntu-latest
     steps:
       - name: Exigir sucesso de todos os jobs
