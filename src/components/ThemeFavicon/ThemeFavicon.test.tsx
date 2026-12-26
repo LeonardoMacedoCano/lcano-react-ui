@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { ThemeFavicon } from '.';
 import { colors, renderThemed } from '../../test/render';
@@ -21,8 +21,7 @@ it('reaproveita o link existente e aceita outro desenho', () => {
   expect(decodeURIComponent(link.href)).toBe(`data:image/svg+xml;charset=utf-8,<svg>${colors.info}</svg>`);
 });
 
-// DEFEITO CONHECIDO: o componente prevê usar o tema padrão nesse caso, mas o styled-components 6 lança erro antes.
-it('sem ThemeProvider lança erro', () => {
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-  expect(() => render(<ThemeFavicon />)).toThrow(/ThemeProvider/);
+it('sem ThemeProvider usa o tema padrão', () => {
+  render(<ThemeFavicon />);
+  expect(decodeURIComponent(icons()[0].href)).toContain(colors.quaternary);
 });

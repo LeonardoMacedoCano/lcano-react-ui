@@ -81,12 +81,70 @@ describe('FieldValue: número', () => {
     }
   });
 
-  // DEFEITO CONHECIDO: o separador some assim que é digitado. Corrigir exige mudar este teste.
-  it('digitando tecla por tecla, o separador decimal é perdido', async () => {
+  it.each([['1,5', '1.5'], ['1.5', '1.5'], ['1,05', '1.05'], ['0,5', '0.5'], [',5', '.5'], ['12,345', '12.34']])(
+    'digitar "%s" tecla por tecla resulta em %s',
+    async (typed, expected) => {
+      const onUpdate = vi.fn();
+      renderThemed(<Controlled type="NUMBER" value="" onUpdate={onUpdate} />);
+      await userEvent.type(input(), typed);
+      expect(onUpdate).toHaveBeenLastCalledWith(expected);
+      expect(input().value).toBe(expected);
+    }
+  );
+
+  it('funciona também quando o projeto guarda o valor como número', async () => {
+    const Numeric = () => {
+      const [value, setValue] = useState<number | ''>('');
+      return <FieldValue type="NUMBER" value={value} onUpdate={(v) => setValue(v === '' ? '' : Number(v))} />;
+    };
+    renderThemed(<Numeric />);
+    await userEvent.type(input(), '1,05');
+    expect(input().value).toBe('1.05');
+    await userEvent.tab();
+    expect(input().value).toBe('1,05');
+    await userEvent.clear(input());
+    expect(input().value).toBe('');
+  });
+
+  it('dá para apagar a parte decimal e voltar a digitar', async () => {
+    renderThemed(<Controlled type="NUMBER" value="" />);
+    await userEvent.type(input(), '1,5{Backspace}');
+    expect(input().value).toBe('1.');
+    await userEvent.type(input(), '7');
+    expect(input().value).toBe('1.7');
+    await userEvent.type(input(), '{Backspace}{Backspace}{Backspace}');
+    expect(input().value).toBe('');
+  });
+
+  it('separador solto não vira valor e some ao sair do campo', async () => {
     const onUpdate = vi.fn();
     renderThemed(<Controlled type="NUMBER" value="" onUpdate={onUpdate} />);
-    await userEvent.type(input(), '1,5');
-    expect(onUpdate).toHaveBeenLastCalledWith('15');
+    await userEvent.type(input(), '7,');
+    expect(input().value).toBe('7.');
+    expect(onUpdate).toHaveBeenLastCalledWith('7');
+    await userEvent.tab();
+    expect(input().value).toBe('7,00');
+  });
+
+  it('sem casas decimais, ignora o separador; no limite, também', async () => {
+    const { unmount } = renderThemed(<Controlled type="NUMBER" value="" maxDecimalPlaces={0} />);
+    await userEvent.type(input(), '12,');
+    expect(input().value).toBe('12');
+    unmount();
+    renderThemed(<Controlled type="NUMBER" value="" maxValue={10} />);
+    await userEvent.type(input(), '99,');
+    expect(input().value).toBe('10.');
+  });
+
+  it('valor trocado pelo projeto vence o que estava sendo digitado', async () => {
+    const { rerender } = renderThemed(<FieldValue type="NUMBER" value="7" onUpdate={() => {}} />);
+    await userEvent.click(input());
+    await userEvent.type(input(), ',');
+    expect(input().value).toBe('7.');
+    rerender(<FieldValue type="NUMBER" value="20" onUpdate={() => {}} />);
+    expect(input().value).toBe('20');
+    rerender(<FieldValue type="NUMBER" value="" onUpdate={() => {}} />);
+    expect(input().value).toBe('');
   });
 });
 

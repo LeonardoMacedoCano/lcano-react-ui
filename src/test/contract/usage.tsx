@@ -125,7 +125,7 @@ export const complete = (
     <QrCode value="a" size={1} errorCorrectionLevel={bool ? 'L' : bool ? 'M' : bool ? 'Q' : 'H'} />
     <RailTabsNav compactBelow="a" denseBelow="a" ariaLabel="a" items={[navAction, navSubmenu, navBoth]} />
     <SearchFilterRSQL fields={fields} onSearch={(rsql: string) => rsql} locale={locale} />
-    <SearchPagination page={page} loadPage={(index: number, size: number) => index + size} height="a" width="a" />
+    <SearchPagination page={page} loadPage={(index: number, size: number) => index + size} height="a" width="a" locale={locale} />
     <SearchSelectField label="a" placeholder="a" fetchOptions={async (query: string, index: number) => [{ key: query, value: String(index) }]} onSelect={(o?: OptionItem) => o} value={option} loadAllOnFocus={bool} disabled={bool} noResultsMessage="a" />
     <SideNav items={[sideItem]} compactBelow="a" drawerHeader={node} railHeader={node} footer={node} toggleLabel="a" closeLabel="a" />
     <Stack width="a" height="a" direction={bool ? 'row' : 'column'} divider={bool ? 'top' : bool ? 'bottom' : bool ? 'left' : bool ? 'right' : bool ? 'x' : 'y'} style={style} alignCenter={bool} alignRight={bool} justifyCenter={bool} justifyBetween={bool} gap="a" wrap={bool}>{node}</Stack>

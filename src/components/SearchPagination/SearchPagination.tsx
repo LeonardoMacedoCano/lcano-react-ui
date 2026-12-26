@@ -8,14 +8,20 @@ import {
 } from 'react-icons/fa';
 import { Container } from '../Container';
 import { Stack } from '../Stack';
-import { PagedResponse } from '../../types';
+import { Locale, PagedResponse } from '../../types';
 
 export interface SearchPaginationProps {
   page: PagedResponse<any>;
   height?: string;
   width?: string;
   loadPage: (pageIndex: number, pageSize: number) => void;
+  locale?: Locale;
 }
+
+const UI_TEXT: Record<Locale, { first: string; previous: string; next: string; last: string }> = {
+  pt: { first: 'Primeira página', previous: 'Página anterior', next: 'Próxima página', last: 'Última página' },
+  en: { first: 'First page', previous: 'Previous page', next: 'Next page', last: 'Last page' },
+};
 
 interface NavigationHandlers {
   goToFirst: () => void;
@@ -81,20 +87,26 @@ const useNavigationHandlers = (
 interface PaginationControlsProps {
   state: PaginationState;
   handlers: NavigationHandlers;
+  locale: Locale;
 }
 
-const PaginationControls: React.FC<PaginationControlsProps> = ({ state, handlers }) => {
+const PaginationControls: React.FC<PaginationControlsProps> = ({ state, handlers, locale }) => {
+  const text = UI_TEXT[locale];
   const { isFirstPage, isLastPage, currentPage, totalPages } = state;
   const { goToFirst, goToPrevious, goToNext, goToLast } = handlers;
 
   return (
     <StyledPaginationControls>
       <ControlItem onClick={goToFirst} $disabled={isFirstPage}>
-        <FaAngleDoubleLeft />
+        <ControlButton type="button" aria-label={text.first} disabled={isFirstPage}>
+          <FaAngleDoubleLeft />
+        </ControlButton>
       </ControlItem>
       
       <ControlItem onClick={goToPrevious} $disabled={isFirstPage}>
-        <FaAngleLeft />
+        <ControlButton type="button" aria-label={text.previous} disabled={isFirstPage}>
+          <FaAngleLeft />
+        </ControlButton>
       </ControlItem>
 
       <PageIndicator>
@@ -102,11 +114,15 @@ const PaginationControls: React.FC<PaginationControlsProps> = ({ state, handlers
       </PageIndicator>
 
       <ControlItem onClick={goToNext} $disabled={isLastPage}>
-        <FaAngleRight />
+        <ControlButton type="button" aria-label={text.next} disabled={isLastPage}>
+          <FaAngleRight />
+        </ControlButton>
       </ControlItem>
       
       <ControlItem onClick={goToLast} $disabled={isLastPage}>
-        <FaAngleDoubleRight />
+        <ControlButton type="button" aria-label={text.last} disabled={isLastPage}>
+          <FaAngleDoubleRight />
+        </ControlButton>
       </ControlItem>
     </StyledPaginationControls>
   );
@@ -116,7 +132,8 @@ const SearchPagination: React.FC<SearchPaginationProps> = ({
   page, 
   height, 
   width, 
-  loadPage 
+  loadPage,
+  locale = 'pt'
 }) => {
   const state = usePaginationState(page);
   const handlers = useNavigationHandlers(loadPage, state);
@@ -128,7 +145,7 @@ const SearchPagination: React.FC<SearchPaginationProps> = ({
       backgroundColor="transparent"
     >
       <Stack direction="row" alignCenter justifyCenter gap="10px">
-        <PaginationControls state={state} handlers={handlers} />
+        <PaginationControls state={state} handlers={handlers} locale={locale} />
       </Stack>
     </Container>
   );
@@ -166,6 +183,23 @@ const ControlItem = styled.li<ControlItemProps>`
       $disabled ? theme.colors.white : theme.colors.gray
     };
   }
+`;
+
+/** Fills the item, so a mouse click and the keyboard both bubble up to the item's own handler. */
+const ControlButton = styled.button`
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: inherit;
 `;
 
 const PageIndicator = styled.span`

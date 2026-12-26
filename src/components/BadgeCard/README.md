@@ -14,7 +14,7 @@ icon-title-description-status shape (a perk list, a plan comparison card, a chec
 | `description` | `ReactNode` | yes | — | Clamped to 2 lines. |
 | `meta` | `ReactNode` | no | — | Small text under the description (e.g. an unlock date, a percentage, a price) — render as many lines/spans as you need, this is a free slot. |
 | `active` | `boolean` | no | `true` | `false` dims the whole card to `opacity: 0.55` — use for a locked/unavailable state. |
-| `onClick` | `() => void` | no | — | Makes the card clickable (cursor + hover border); omit for a static card. |
+| `onClick` | `() => void` | no | — | Makes the card clickable (cursor + hover border) and operable by keyboard (Tab, then Enter or Space); omit for a static card. |
 | `height` | `string` | no | `'150px'` | Fixed card height, so cards line up in a grid regardless of description length. |
 
 ## Usage

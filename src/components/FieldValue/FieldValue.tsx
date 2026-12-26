@@ -5,6 +5,14 @@ import { formatFieldValueToString, formatGroupedNumber, getVariantColor, parseDa
 
 export type NumberFormatStyle = 'grouped' | 'plain';
 
+/** What is being typed in a number field, kept while the value it represents has no text of its own yet ("1." is still 1). */
+interface NumberDraft {
+  text: string;
+  value: string;
+}
+
+const isSameNumber = (a: string, b: string) => a === b || (a !== '' && b !== '' && Number(a) === Number(b));
+
 export type FieldValueProps = {
   type: FieldValueType;
   value?: string | number | boolean | Option;
@@ -57,20 +65,27 @@ const FieldValue: FC<FieldValueProps> = ({
   onKeyDown,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
+  const [draft, setDraft] = useState<NumberDraft | null>(null);
   const rawValue = formatFieldValueToString(type, value);
   const isGroupedNumber = type === 'NUMBER' && numberFormat === 'grouped';
   const displayValue = isGroupedNumber && !isFocused
     ? formatGroupedNumber(rawValue, locale, maxDecimalPlaces)
-    : rawValue;
+    : draft && isSameNumber(draft.value, rawValue)
+      ? draft.text
+      : rawValue;
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     if (!onUpdate) return;
     let val: any = event.target.value;
 
     switch (type) {
-      case 'NUMBER':
-        val = sanitizeNumericInput(val, maxIntegerDigits, maxDecimalPlaces, minValue, maxValue);
+      case 'NUMBER': {
+        const typed: string = val;
+        val = sanitizeNumericInput(typed, maxIntegerDigits, maxDecimalPlaces, minValue, maxValue);
+        const waitingForDecimals = maxDecimalPlaces > 0 && /^\D*\d*[.,]$/.test(typed) && isSameNumber(typed.replace(/\D/g, '').slice(0, maxIntegerDigits), val);
+        setDraft({ text: waitingForDecimals ? `${val}.` : val, value: val });
         break;
+      }
       case 'BOOLEAN':
         val = val === 'true';
         break;
@@ -93,7 +108,10 @@ const FieldValue: FC<FieldValueProps> = ({
         value={displayValue}
         onChange={handleChange}
         onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
+        onBlur={() => {
+          setIsFocused(false);
+          setDraft(null);
+        }}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         $inputWidth={inputWidth}
