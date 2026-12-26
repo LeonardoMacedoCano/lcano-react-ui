@@ -11,7 +11,10 @@
     "esModuleInterop": true,
     "moduleResolution": "node",
     "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "paths": { "lcano-react-ui": ["./src/index.ts"] },
     "strict": true
   },
-  "include": ["src"]
+  "include": ["src", "browser"],
+  "exclude": ["browser/vite.config.ts"]
 }

@@ -12,7 +12,13 @@
   "scripts": {
     "build": "rm -rf dist && rollup -c",
     "prepare": "npm run build",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "verify": "npm run typecheck && npm run build && npm run test:coverage",
+    "gallery": "vite --config browser/vite.config.ts",
+    "test:browser": "npm run build && playwright test",
+    "consumer": "node consumers/check.mjs"
   },
   "repository": {
     "type": "git",
@@ -24,22 +30,25 @@
     "styled-components": ">=5.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@rollup/plugin-commonjs": "^25.0.0",
     "@rollup/plugin-node-resolve": "^15.0.0",
     "@rollup/plugin-typescript": "^11.0.0",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "^14.3.1",
+    "@testing-library/user-event": "^14.5.2",
     "@types/react": "^18.0.0",
     "@types/react-dom": "^18.0.0",
     "@types/styled-components": "^5.1.34",
+    "@vitest/coverage-v8": "^1.6.1",
+    "jsdom": "^24.0.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "rollup": "^4.0.0",
     "rollup-plugin-peer-deps-external": "^2.2.4",
     "typescript": "^5.0.0",
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/jest-dom": "6.6.3",
-    "@testing-library/react": "^14.3.1",
-    "@testing-library/user-event": "^14.5.2",
-    "jsdom": "^24.0.0",
+    "vite": "^5.4.21",
     "vitest": "^1.6.0"
   },
   "license": "MIT",
