@@ -12,7 +12,7 @@ const exported = [
   'IconButton', 'ImagePicker', 'Loading', 'Modal', 'OptionGrid', 'PaginatedGrid', 'Panel', 'QrCode', 'RailTabsNav',
   'SearchFilterRSQL', 'SearchPagination', 'SearchSelectField', 'SideNav', 'Stack', 'SummaryCard', 'Table', 'Tabs',
   'ThemeFavicon', 'ThemeSelector', 'ToastNotification', 'ToastStack', 'ToastStackProvider', 'ToggleSwitch',
-  'ChoiceGroup', 'CodeInput', 'ProgressSteps', 'TextField',
+  'ChoiceGroup', 'CodeInput', 'ProgressSteps', 'TextField', 'ButtonLink',
   // partes estilizadas que os projetos reaproveitam
   'BadgeCardBody', 'BadgeCardContainer', 'BadgeCardDescription', 'BadgeCardIcon', 'BadgeCardMeta', 'BadgeCardTitle',
   'CloseButton', 'IconButtonContainer', 'OptionGridBadge', 'OptionGridCard', 'OptionGridContainer', 'OptionGridDescription',

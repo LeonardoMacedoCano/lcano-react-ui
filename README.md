@@ -68,7 +68,7 @@ themes at runtime).
 Text over a variant uses `white`. When a variant is too light for that, set its `on` color —
 `onQuaternary: '#1a1a1a'` for `quaternary`, and so on. `getOnColor(theme, variant)` resolves it, and
 `focusRing` is the keyboard focus style, both exported for your own components. `metrics` applies
-to `Button`, `TextField`, `CodeInput` and `ChoiceGroup`; everything in it is optional.
+to `Button`, `ButtonLink`, `TextField`, `CodeInput` and `ChoiceGroup`; everything in it is optional.
 
 ## Quick start
 
@@ -99,6 +99,7 @@ gotchas/dependencies.
 | [BadgeCard](src/components/BadgeCard/README.md) | Icon-tile list card for achievements/badges/collectibles |
 | [Breadcrumb](src/components/Breadcrumb/README.md) | Scrollable breadcrumb trail |
 | [Button](src/components/Button/README.md) | Themed icon/label button |
+| [ButtonLink](src/components/ButtonLink/README.md) | Real link that looks like a `Button` |
 | [ChoiceGroup](src/components/ChoiceGroup/README.md) | Single choice from large cards, on native radios |
 | [CodeInput](src/components/CodeInput/README.md) | Short access code input |
 | [ConfirmModal](src/components/ConfirmModal/README.md) | Preconfigured confirm/cancel modal |

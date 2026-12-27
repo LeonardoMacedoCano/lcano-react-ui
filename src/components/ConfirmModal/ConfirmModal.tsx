@@ -1,5 +1,5 @@
 import React from 'react';
-import { VariantColor } from '../../types';
+import { ControlSize, VariantColor } from '../../types';
 import { Button } from '../Button';
 import { Modal } from '../Modal';
 
@@ -20,6 +20,10 @@ export interface ConfirmModalProps {
   closeOnEsc?: boolean;
   /** See `Modal`. */
   trapFocus?: boolean;
+  /** See `Modal`. */
+  lockScroll?: boolean;
+  /** Touch-friendly size for both buttons, as wide as their labels. Without it, both are 100 by 30 pixels. */
+  buttonSize?: ControlSize;
 }
 
 const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -37,6 +41,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   cancelButtonProps,
   closeOnEsc,
   trapFocus,
+  lockScroll,
+  buttonSize,
 }) => {
   const defaultButtonStyle: React.CSSProperties = {
     borderRadius: '5px',
@@ -53,9 +59,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   ) => (
     <Button
       variant={variant}
-      width="100px"
-      height="30px"
-      style={defaultButtonStyle}
+      {...(buttonSize ? { size: buttonSize } : { width: '100px', height: '30px', style: defaultButtonStyle })}
       description={label}
       onClick={onClick}
       {...props}
@@ -74,6 +78,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
       showCloseButton={false}
       closeOnEsc={closeOnEsc}
       trapFocus={trapFocus}
+      lockScroll={lockScroll}
       actions={
         <>
           {renderButton(cancelLabel, variantSecondary, onClose, cancelButtonProps)}

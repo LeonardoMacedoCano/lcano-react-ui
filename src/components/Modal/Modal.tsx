@@ -8,6 +8,7 @@ import { getOnColor, getVariantColor } from '../../utils';
 import { Button } from '../Button';
 import { VariantColor } from '../../types';
 import { useDialogKeyboard } from './useDialogKeyboard';
+import { useScrollLock } from './useScrollLock';
 
 const DEFAULT_DENSE_BELOW = '500px';
 
@@ -31,6 +32,8 @@ export interface ModalProps {
   closeOnEsc?: boolean;
   /** Moves the focus into the modal, keeps Tab inside it and gives the focus back on close. */
   trapFocus?: boolean;
+  /** Keeps the page behind from scrolling while the modal is open. */
+  lockScroll?: boolean;
 }
 
 const Modal: React.FC<ModalProps> = ({
@@ -50,8 +53,10 @@ const Modal: React.FC<ModalProps> = ({
   denseBelow = DEFAULT_DENSE_BELOW,
   closeOnEsc = false,
   trapFocus = false,
+  lockScroll = false,
 }) => {
   const dialogRef = useDialogKeyboard({ isOpen, onClose, closeOnEsc, trapFocus });
+  useScrollLock(isOpen && lockScroll);
 
   if (!isOpen) return null;
 

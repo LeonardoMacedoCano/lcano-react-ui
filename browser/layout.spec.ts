@@ -324,3 +324,35 @@ test('loading: não gira para quem pediu menos movimento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await css(page.locator('svg.spin'), 'animation-name')).toBe('none');
 });
+
+test('button-link: mesmo tamanho e cor do Button, sem sublinhado, e abre outra aba com Ctrl', async ({ page, context }) => {
+  await open(page, 'button-link');
+  const [links, buttons] = [page.getByRole('link'), page.getByRole('button')];
+  for (let i = 0; i < 3; i += 1) {
+    const [a, b] = [await box(links.nth(i)), await box(buttons.nth(i))];
+    expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(a.height - b.height)).toBeLessThanOrEqual(1);
+    for (const name of ['background-color', 'color', 'font-size', 'font-weight']) expect(await css(links.nth(i), name)).toBe(await css(buttons.nth(i), name));
+    expect(await css(links.nth(i), 'text-decoration-line')).toBe('none');
+  }
+  const opened = context.waitForEvent('page');
+  await links.first().click({ modifiers: ['ControlOrMeta'] });
+  expect((await opened).url()).toContain('#a');
+});
+
+test('modal com lockScroll: a página de trás não rola nem anda para o lado, e volta a rolar ao fechar', async ({ page }) => {
+  await open(page, 'modal-trava-rolagem');
+  const scroll = async () => {
+    await page.mouse.move(5, screen(page).height - 5);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(200);
+    return page.evaluate(() => window.scrollY);
+  };
+  const button = page.getByRole('button', { name: 'Abrir' });
+  const before = await box(button);
+  await button.click();
+  expect(await scroll()).toBe(0);
+  expect((await box(button)).x).toBe(before.x);
+  await page.keyboard.press('Escape');
+  expect(await scroll()).toBeGreaterThan(0);
+});

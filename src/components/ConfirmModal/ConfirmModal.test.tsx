@@ -38,3 +38,13 @@ it('fechado não mostra nada', () => {
   setup({ isOpen: false });
   expect(screen.queryByText('Excluir')).toBeNull();
 });
+
+it('buttonSize deixa os botões grandes e da largura do texto', () => {
+  setup({ buttonSize: 'lg' });
+  expect(screen.getByRole('button', { name: 'ACEITAR' })).toHaveStyle({ minHeight: '56px', width: 'auto', height: 'auto' });
+});
+
+it('sem buttonSize, os botões têm o tamanho de sempre', () => {
+  setup();
+  expect(screen.getByRole('button', { name: 'ACEITAR' })).toHaveStyle({ width: '100px', height: '30px' });
+});

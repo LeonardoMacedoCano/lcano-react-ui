@@ -41,6 +41,7 @@ import { FaSave } from 'react-icons/fa';
 
 ## Notes
 
+- When the click only takes the person somewhere else, use [`ButtonLink`](../ButtonLink/README.md).
 - Keyboard focus shows a ring (`:focus-visible`); mouse clicks don't.
 - `VariantColor` is shared across the library (`Button`, `Container`, `Modal`,
   `HighlightBox`, `FieldValue`, `FieldTextArea`, ...) — it always maps to

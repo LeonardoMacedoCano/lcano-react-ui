@@ -17,7 +17,7 @@ import {
   formatIsoDateToBrDate, formatNumericInputWithLimits, getOperators, getVariantColor, isDateValid, paginateClientSide,
   parseDateStringToDate, parseShortStringToDateTime, sanitizeNumericInput, useConfirmModal, useCopyFeedback, useFullscreen,
   useMediaQuery, useMessage, useSyncedPreference, useToastStack, ChoiceGroup, CodeInput, ProgressSteps, TextField, getOnColor,
-  usePrefersReducedMotion,
+  usePrefersReducedMotion, ButtonLink,
 } from '../../index';
 import type {
   AccountSummaryProps, AccountSummaryUser, ActionButtonProps, AppTheme, BadgeCardProps, BooleanField, BreadcrumbItem,
@@ -32,7 +32,7 @@ import type {
   ToastNotificationProps, ToastStackItem, ToastStackProps, ToastType, ToastVariant, ToggleSwitchOption, ToggleSwitchProps,
   UseConfirmModalResult, UseCopyFeedbackOptions, UseCopyFeedbackResult, UseFullscreenResult, UseSyncedPreferenceOptions,
   UseSyncedPreferenceResult, VariantColor, VariantProps, AppThemeMetrics, ChoiceGroupOption, ChoiceGroupProps, CodeInputProps,
-  ControlSize, ProgressStepsProps, TextFieldProps,
+  ControlSize, ProgressStepsProps, TextFieldProps, ButtonLinkProps,
 } from '../../index';
 
 type Item = { id: number; name: string };
@@ -47,6 +47,7 @@ declare const fieldType: 'STRING' | 'NUMBER' | 'BOOLEAN' | 'DATE' | 'MONTH' | 'S
 declare const align: 'left' | 'center' | 'right';
 const style: CSSProperties = {};
 const run = () => {};
+declare const RouterLink: (props: { to: string; className?: string; children?: ReactNode }) => JSX.Element;
 const option: Option = { key: 'a', value: 'A' };
 const page: PagedResponse<Item> = { content: [item], first: true, last: true, number: 0, numberOfElements: 1, size: 1, totalElements: 1, totalPages: 1 };
 const fields: Field[] = [
@@ -114,7 +115,9 @@ export const complete = (
     <Breadcrumb items={[{ label: 'a', path: 'a' }]} LinkComponent="a" />
     <Breadcrumb items={[]} LinkComponent={null} />
     <Button variant={variant} description="a" width="a" height="a" icon={node} hint="a" disabledHover={bool} size={size} style={style} type="submit" disabled={bool} onClick={(e) => e.stopPropagation()} aria-label="a" />
-    <ConfirmModal isOpen={bool} title="a" content={node} onClose={run} onConfirm={run} modalWidth="a" variantPrimary={variant} variantSecondary={variant} confirmLabel="a" cancelLabel="a" confirmButtonProps={{ disabled: bool }} cancelButtonProps={{ width: 'a' }} closeOnEsc={bool} trapFocus={bool} />
+    <ConfirmModal isOpen={bool} title="a" content={node} onClose={run} onConfirm={run} modalWidth="a" variantPrimary={variant} variantSecondary={variant} confirmLabel="a" cancelLabel="a" confirmButtonProps={{ disabled: bool }} cancelButtonProps={{ width: 'a' }} closeOnEsc={bool} trapFocus={bool} lockScroll={bool} buttonSize={size} />
+    <ButtonLink href="a" target="_blank" variant={variant} size={size} description="a" icon={node} hint="a" width="a" height="a" disabledHover={bool} style={style} onClick={run} />
+    <ButtonLink as={RouterLink} to="a" description="a" />
     <Container width="a" height="a" maxWidth="a" margin="a" padding="a" backgroundColor="a" variantColor={variant} style={style}>{node}</Container>
     <DragDropFile onFileChange={(f: File | null) => f} acceptedFileFormats={['a']} />
     <FieldTextArea value="a" variant={variant} description="a" hint="a" editable={bool} width="a" maxWidth="a" maxLength={1} minRows={1} inline={bool} padding="a" placeholder="a" onUpdate={(v: string) => v} />
@@ -125,7 +128,7 @@ export const complete = (
     <IconButton icon={node} label="a" onClick={run} active={bool} />
     <ImagePicker icon={node} imageUrl="a" onChange={(f: File) => f} size="a" borderColor="a" isLoading={bool} />
     <Loading isLoading={bool} />
-    <Modal isOpen={bool} title="a" content={node} onClose={run} variant={variant} actions={node} showCloseButton={bool} closeButtonSize="a" closeButtonHint="a" modalWidth="a" maxWidth="a" modalHeight="a" icon={node} denseBelow="a" closeOnEsc={bool} trapFocus={bool} />
+    <Modal isOpen={bool} title="a" content={node} onClose={run} variant={variant} actions={node} showCloseButton={bool} closeButtonSize="a" closeButtonHint="a" modalWidth="a" maxWidth="a" modalHeight="a" icon={node} denseBelow="a" closeOnEsc={bool} trapFocus={bool} lockScroll={bool} />
     <OptionGrid options={[{ id: 'a', label: 'a', description: 'a', swatch: ['a'] }]} value="a" onChange={(id: 'a') => id} locale={locale} minItemWidth="a" />
     <PaginatedGrid items={[item]} keyExtractor={(i) => String(i.id)} renderItem={(i) => i.name} emptyMessage="a" rowsPerPage={1} minItemWidth="a" />
     <Panel title={node} footer={node} width="a" maxWidth="a" padding="a" transparent={bool} actionButton={node} style={style} denseBelow="a">{node}</Panel>
@@ -217,5 +220,5 @@ export type ExportedTypes = [
   ThemeSelectorProps, ToastNotificationProps, ToastStackProps, ToastType, ToastVariant, ToggleSwitchOption<'a'>, ToggleSwitchProps<'a'>,
   UseConfirmModalResult, UseCopyFeedbackOptions, UseCopyFeedbackResult, UseFullscreenResult, UseSyncedPreferenceOptions<number>,
   UseSyncedPreferenceResult<number>, VariantColor, VariantProps, AppThemeMetrics, ChoiceGroupOption<'a'>, ChoiceGroupProps<'a'>, CodeInputProps,
-  ControlSize, ProgressStepsProps, TextFieldProps,
+  ControlSize, ProgressStepsProps, TextFieldProps, ButtonLinkProps,
 ];
