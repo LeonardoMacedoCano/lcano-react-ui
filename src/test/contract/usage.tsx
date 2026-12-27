@@ -25,7 +25,7 @@ import type {
   DragDropFileProps, Field, FieldTextAreaProps, FieldValueProps, FieldValueType, FilterDTO, FilterItem, Filters,
   GoogleSignInButtonProps, HighlightBoxProps, IconButtonProps, ImagePickerProps, LoadingProps, Locale, MessageProviderProps,
   ModalProps, NumberField, NumberFormatStyle, Operator, Option, OptionGridOption, OptionGridProps, OptionItem, PagedResponse,
-  PaginatedGridProps, PanelProps, QrCodeProps, RailTabsNavActionItem, RailTabsNavActionSubmenuItem, RailTabsNavItem,
+  PaginatedGridProps, PanelProps, QrCodeProps, RailTabsNavActionItem, RailTabsNavActionSubmenuItem, RailTabsNavItem, RailTabsNavLinkItem, RailTabsNavColors,
   RailTabsNavProps, RailTabsNavSubItem, RailTabsNavSubmenuItem, SearchFilterRSQLProps, SearchPaginationProps,
   SearchSelectAdapterParams, SearchSelectFieldProps, SelectField, SideNavItem, SideNavProps, StackProps, StringField,
   SummaryCardProps, TableActionsProps, TabsProps, Tema, ThemeFaviconProps, ThemeSelectorOption, ThemeSelectorProps,
@@ -57,6 +57,8 @@ const fields: Field[] = [
 const subItem: RailTabsNavSubItem = { id: 'a', label: 'a', active: bool, onClick: run };
 
 const navAction: RailTabsNavActionItem = { id: 'a', icon: node, label: 'a', active: bool, onClick: run, submenu: undefined };
+const navLink: RailTabsNavLinkItem = { id: 'a', icon: node, label: 'a', active: bool, placement: 'end', href: 'a', onClick: run };
+const navColors: RailTabsNavColors = { background: 'a', border: 'a', text: 'a', hoverBackground: 'a', activeBackground: 'a', activeText: 'a' };
 const navSubmenu: RailTabsNavSubmenuItem = { id: 'a', icon: node, label: 'a', active: bool, onClick: undefined, submenu: [subItem] };
 const navBoth: RailTabsNavActionSubmenuItem = { id: 'a', icon: node, label: 'a', active: bool, onClick: run, submenu: [subItem] };
 const sideItem: SideNavItem = { id: 'a', icon: node, label: 'a', active: bool, onClick: run };
@@ -134,6 +136,7 @@ export const complete = (
     <Panel title={node} footer={node} width="a" maxWidth="a" padding="a" transparent={bool} actionButton={node} style={style} denseBelow="a">{node}</Panel>
     <QrCode value="a" size={1} errorCorrectionLevel={bool ? 'L' : bool ? 'M' : bool ? 'Q' : 'H'} />
     <RailTabsNav compactBelow="a" denseBelow="a" ariaLabel="a" items={[navAction, navSubmenu, navBoth]} />
+    <RailTabsNav items={[navLink, { ...navAction, disabled: bool, placement: 'end' }]} colors={navColors} showRailLabels={bool} labelSize="a" railWidth="a" denseRailWidth="a" tabsHeight="a" safeArea={bool} linkComponent="a" />
     <SearchFilterRSQL fields={fields} onSearch={(rsql: string) => rsql} locale={locale} />
     <SearchPagination page={page} loadPage={(index: number, size: number) => index + size} height="a" width="a" locale={locale} />
     <SearchSelectField label="a" placeholder="a" fetchOptions={async (query: string, index: number) => [{ key: query, value: String(index) }]} onSelect={(o?: OptionItem) => o} value={option} loadAllOnFocus={bool} disabled={bool} noResultsMessage="a" />
@@ -214,7 +217,7 @@ export type ExportedTypes = [
   ColumnProps<Item>, ConfirmModalProps, ContainerProps, ContextMessageProps, DateField, DragDropFileProps, FieldTextAreaProps, FieldValueProps,
   FieldValueType, FilterItem, GoogleSignInButtonProps, HighlightBoxProps, IconButtonProps, ImagePickerProps, LoadingProps, Locale,
   MessageProviderProps, ModalProps, NumberField, NumberFormatStyle, Operator, Option, OptionGridOption<'a'>, OptionGridProps<'a'>,
-  PaginatedGridProps<Item>, PanelProps, QrCodeProps, RailTabsNavActionItem, RailTabsNavActionSubmenuItem, RailTabsNavItem, RailTabsNavProps,
+  PaginatedGridProps<Item>, PanelProps, QrCodeProps, RailTabsNavActionItem, RailTabsNavActionSubmenuItem, RailTabsNavItem, RailTabsNavLinkItem, RailTabsNavColors, RailTabsNavProps,
   RailTabsNavSubItem, RailTabsNavSubmenuItem, SearchFilterRSQLProps, SearchPaginationProps, SearchSelectAdapterParams<Item>, SearchSelectFieldProps,
   SelectField, SideNavItem, SideNavProps, StackProps, StringField, SummaryCardProps, TabsProps, ThemeFaviconProps, ThemeSelectorOption,
   ThemeSelectorProps, ToastNotificationProps, ToastStackProps, ToastType, ToastVariant, ToggleSwitchOption<'a'>, ToggleSwitchProps<'a'>,

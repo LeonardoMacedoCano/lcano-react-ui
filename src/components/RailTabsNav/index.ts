@@ -3,6 +3,8 @@ export type {
   RailTabsNavProps,
   RailTabsNavItem,
   RailTabsNavActionItem,
+  RailTabsNavLinkItem,
+  RailTabsNavColors,
   RailTabsNavSubmenuItem,
   RailTabsNavActionSubmenuItem,
   RailTabsNavSubItem,

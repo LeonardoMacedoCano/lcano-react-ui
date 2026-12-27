@@ -118,7 +118,7 @@ gotchas/dependencies.
 | [Panel](src/components/Panel/README.md) | Titled content card with header/body/footer |
 | [ProgressSteps](src/components/ProgressSteps/README.md) | One dot per finished step |
 | [QrCode](src/components/QrCode/README.md) | Inline SVG QR code |
-| [RailTabsNav](src/components/RailTabsNav/README.md) | App nav: icon rail on wide/landscape screens, labeled bottom tabs on narrow ones |
+| [RailTabsNav](src/components/RailTabsNav/README.md) | App nav: icon rail on wide/landscape screens, labeled bottom tabs on narrow ones; optional colors, rail labels and router links |
 | [SearchFilterRSQL](src/components/SearchFilterRSQL/README.md) | RSQL filter builder |
 | [SearchPagination](src/components/SearchPagination/README.md) | Pagination controls for a `PagedResponse` |
 | [SearchSelectField](src/components/SearchSelectField/README.md) | Async debounced search combobox |

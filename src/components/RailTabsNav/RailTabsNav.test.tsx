@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
-import { RailTabsNav, type RailTabsNavItem } from '.';
+import type { ReactNode } from 'react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { RailTabsNav, type RailTabsNavItem, type RailTabsNavProps } from '.';
 import { colors, renderThemed } from '../../test/render';
 
 const setup = () => {
@@ -88,5 +89,80 @@ describe('RailTabsNav', () => {
     expect(nav).toHaveAttribute('aria-label', 'Principal');
     fireEvent.click(button(nav, 'Vazio'));
     expect(menu()).toBeNull();
+  });
+
+  describe('opções', () => {
+    const items: RailTabsNavItem[] = [
+      { id: 'brand', icon: 'L', label: 'Início', href: '/inicio' },
+      { id: 'help', icon: '?', label: 'Ajuda', onClick: vi.fn(), disabled: true },
+      { id: 'settings', icon: 'S', label: 'Ajustes', placement: 'end', onClick: vi.fn() },
+      { id: 'leave', icon: 'X', label: 'Sair', placement: 'end', onClick: vi.fn() },
+    ];
+    const show = (props: Partial<RailTabsNavProps> = {}) => {
+      renderThemed(<RailTabsNav items={items} {...props} />);
+      const [rail, tabs] = screen.getAllByRole('navigation', { hidden: true });
+      return { rail, tabs };
+    };
+    const link = (nav: HTMLElement) => within(nav).getByRole('link', { name: 'Início', hidden: true });
+
+    it('item com href é um link de verdade nas duas versões, e ainda executa a ação', () => {
+      const go = vi.fn((event?: unknown) => event);
+      const { rail, tabs } = show({ items: [{ id: 'a', icon: 'A', label: 'Início', href: '#inicio', active: true, onClick: () => go() }] });
+      for (const nav of [rail, tabs]) {
+        expect(link(nav)).toHaveAttribute('href', '#inicio');
+        expect(link(nav)).toHaveAttribute('aria-current', 'page');
+        expect(link(nav)).not.toHaveAttribute('type');
+        fireEvent.click(link(nav));
+      }
+      expect(go).toHaveBeenCalledTimes(2);
+    });
+
+    it('usa o link do roteador, sem repassar propriedades internas', () => {
+      const received: string[][] = [];
+      const RouterLink = ({ href, children, ...rest }: { href: string; children?: ReactNode }) => {
+        received.push(Object.keys(rest));
+        return <a data-router={href}>{children}</a>;
+      };
+      const { rail } = show({ linkComponent: RouterLink });
+      expect(rail.querySelector('[data-router="/inicio"]')).toBeInTheDocument();
+      expect(received.flat().filter((name) => name.startsWith('$'))).toEqual([]);
+    });
+
+    it('item desativado não executa', () => {
+      const { rail, tabs } = show();
+      expect(button(rail, 'Ajuda')).toBeDisabled();
+      expect(button(tabs, 'Ajuda')).toBeDisabled();
+    });
+
+    it('só o primeiro item do fim empurra os outros para baixo', () => {
+      const { rail } = show();
+      expect(button(rail, 'Ajustes')).toHaveStyle({ marginTop: 'auto' });
+      expect(button(rail, 'Sair')).not.toHaveStyle({ marginTop: 'auto' });
+    });
+
+    it('com texto na barra lateral, o nome não é repetido no title nem no aria-label', () => {
+      const { rail } = show({ showRailLabels: true });
+      expect(within(rail).getByText('Ajustes')).toBeInTheDocument();
+      expect(button(rail, 'Ajustes')).not.toHaveAttribute('title');
+      expect(button(rail, 'Ajustes')).not.toHaveAttribute('aria-label');
+    });
+
+    it('tamanho do texto: por padrão em maiúsculas; escolhido, como foi escrito', () => {
+      const { tabs } = show();
+      expect(within(tabs).getByText('Ajustes')).toHaveStyle({ fontSize: '9px', textTransform: 'uppercase' });
+      cleanup();
+      const { tabs: sized } = show({ labelSize: '0.875rem' });
+      expect(within(sized).getByText('Ajustes')).toHaveStyle({ fontSize: '0.875rem', textTransform: 'none' });
+    });
+
+    it('cores: cada uma troca só o que diz; o resto continua no padrão', () => {
+      const { tabs } = show({
+        items: [{ ...items[2], active: true } as RailTabsNavItem, items[3]],
+        colors: { background: '#ffffff', activeBackground: '#ffe6cc' },
+      });
+      expect(tabs).toHaveStyle({ backgroundColor: '#ffffff' });
+      expect(button(tabs, 'Ajustes')).toHaveStyle({ backgroundColor: '#ffe6cc' });
+      expect(button(tabs, 'Sair')).toHaveStyle({ color: colors.white });
+    });
   });
 });

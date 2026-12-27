@@ -121,6 +121,46 @@ test('rail-tabs-nav: submenu abre ao lado ou acima da barra, sem cobri-la', asyn
   for (const item of await page.getByRole('menuitem').all()) await expectReachable(page, item);
 });
 
+test('rail-tabs-nav-opcoes: texto nas duas versões, toque de 48 px, cores próprias e Ajustes no fim', async ({ page }) => {
+  await open(page, 'rail-tabs-nav-opcoes');
+  const nav = page.getByRole('navigation');
+  const rem = 16;
+  const { width, height, bottom } = await box(nav);
+  if (isPhone()) expect({ width, height, bottom }).toEqual({ width: screen(page).width, height: 4.75 * rem, bottom: screen(page).height });
+  expect(await css(nav, 'background-color')).toBe('rgb(255, 255, 255)');
+  const items = [...await nav.getByRole('link').all(), ...await nav.getByRole('button').all()];
+  expect(items).toHaveLength(4);
+  for (const item of items) {
+    const { width: itemWidth, height: itemHeight } = await box(item);
+    expect(Math.min(itemWidth, itemHeight)).toBeGreaterThanOrEqual(48);
+    expect(await css(item, 'border-top-width')).toBe('0px');
+  }
+  for (const label of ['Início', 'Aula', 'Ajuda', 'Ajustes']) await expect(nav.getByText(label)).toBeVisible();
+  if (!isPhone()) {
+    const [last, settings] = [await box(nav.getByText('Ajuda')), await box(nav.getByRole('button', { name: 'Ajustes' }))];
+    expect(settings.y - last.bottom).toBeGreaterThan(40);
+    expect(settings.bottom).toBeLessThanOrEqual(screen(page).height);
+  }
+});
+
+test('rail-tabs-nav-opcoes: em tela baixa, a lateral fica mais estreita', async ({ page }) => {
+  await open(page, 'rail-tabs-nav-opcoes');
+  const content = async () => parseFloat(await css(page.getByRole('navigation'), 'width'));
+  if (isLandscape()) expect(await content()).toBe(80);
+  if (isDesktop()) expect(await content()).toBe(104);
+});
+
+test('rail-tabs-nav-opcoes: item com href abre o endereço, e o foco do teclado aparece', async ({ page }) => {
+  await open(page, 'rail-tabs-nav-opcoes');
+  await page.keyboard.press('Tab');
+  const link = page.getByRole('link', { name: 'Início' });
+  await expect(link).toBeFocused();
+  expect(await css(link, 'outline-style')).toBe('solid');
+  expect((await box(link)).x).toBeGreaterThanOrEqual(5); // 3 de contorno e 2 de distância, sem cortar
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#inicio$/);
+});
+
 test('side-nav: botões fixos na tela larga, gaveta na estreita', async ({ page }) => {
   await open(page, 'side-nav');
   const toggle = page.getByRole('button', { name: 'Menu', exact: true });
