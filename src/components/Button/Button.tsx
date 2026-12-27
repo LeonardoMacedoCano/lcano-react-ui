@@ -43,13 +43,20 @@ const Button: React.FC<ButtonProps> = ({
       $size={size}
       {...props}
     >
-      {icon && <IconWrapper>{icon}</IconWrapper>}
-      {description && <Description $spaced={!size || !!icon}>{description}</Description>}
+      <ButtonContent icon={icon} description={description} size={size} />
     </StyledButton>
   );
 };
 
 export default Button;
+
+/** Icon and label, shared with `ButtonLink`. */
+export const ButtonContent: React.FC<Pick<ButtonProps, 'icon' | 'description' | 'size'>> = ({ icon, description, size }) => (
+  <>
+    {icon && <IconWrapper>{icon}</IconWrapper>}
+    {description && <Description $spaced={!size || !!icon}>{description}</Description>}
+  </>
+);
 
 interface StyledButtonProps {
   $variant?: VariantColor;
@@ -78,7 +85,7 @@ const sizeStyles = css<StyledButtonProps>`
   `}
 `;
 
-const StyledButton = styled.button<StyledButtonProps>`
+export const StyledButton = styled.button<StyledButtonProps>`
   box-sizing: border-box;
   border: ${({ $hasDescription, theme }) => ($hasDescription ? `1px solid ${theme.colors.gray}` : 'none')};
   border-radius: ${({ theme }) => getControlRadius(theme)};

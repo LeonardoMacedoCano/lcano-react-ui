@@ -23,6 +23,7 @@ preconfigured confirm/cancel variant built on top of this.
 | `icon` | `React.ReactNode` | no | `<FaExclamationTriangle />` | Icon rendered before the title. |
 | `closeOnEsc` | `boolean` | no | `false` | Closes with Escape. With several modals open, only the last one opened reacts. |
 | `trapFocus` | `boolean` | no | `false` | Moves the focus into the modal, keeps Tab inside it and gives the focus back on close. |
+| `lockScroll` | `boolean` | no | `false` | Keeps the page behind from scrolling while the modal is open. With several open, it is released when the last one closes. |
 
 ## Usage
 
@@ -41,8 +42,8 @@ import { Modal, Button } from 'lcano-react-ui';
 
 ## Notes
 
-- Announced as a dialog named after `title`. `closeOnEsc` and `trapFocus` are off by default to
-  keep existing screens as they are; turn both on in new ones.
+- Announced as a dialog named after `title`. `closeOnEsc`, `trapFocus` and
+  `lockScroll` are off by default to keep existing screens as they are; turn them on in new ones.
 - Clicking the overlay (outside the modal box) calls `onClose` — clicks inside the box are
   stopped from propagating.
 - Requires a styled-components `ThemeProvider` ancestor, see the

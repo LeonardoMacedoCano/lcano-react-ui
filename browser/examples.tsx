@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import {
-  AccountSummary, ActionButton, BadgeCard, Breadcrumb, Button, Column, ConfirmModal, Container, DragDropFile,
+  AccountSummary, ActionButton, BadgeCard, Breadcrumb, Button, ButtonLink, Column, ConfirmModal, Container, DragDropFile,
   FieldTextArea, FieldValue, HighlightBox, IconButton, ImagePicker, Loading, Modal, OptionGrid, PaginatedGrid, Panel,
   QrCode, RailTabsNav, SearchFilterRSQL, SearchPagination, SearchSelectField, SideNav, Stack, SummaryCard, Table, Tabs,
   ThemeSelector, ToastNotification, ToastStack, ToastStackProvider, ToggleSwitch, paginateClientSide, useToastStack,
@@ -33,6 +33,7 @@ const sizes = ['md', 'lg', 'xl'] as const;
 const Choices = () => { const [value, setValue] = useState<string>(); return <ChoiceGroup label="Como prefere?" value={value} onChange={setValue} size="lg" options={[{ value: 'a', label: 'Claro', icon: '☀' }, { value: 'b', label: 'Escuro', icon: '☾' }, { value: 'c', label: 'Uma opção com texto bem mais comprido que as outras' }, { value: 'd', label: 'Bloqueada', disabled: true }]} />; };
 const Code = () => { const [value, setValue] = useState('AB12'); return <CodeInput label="Código" value={value} onChange={setValue} helperText="Seis letras ou números" />; };
 const KeyboardModal = () => { const [isOpen, setIsOpen] = useState(false); return <><Button description="Abrir" onClick={() => setIsOpen(true)} /><Modal isOpen={isOpen} title="Pelo teclado" closeOnEsc trapFocus onClose={() => setIsOpen(false)} content={<TextField label="Nome" value="" onChange={noop} />} actions={<Button description="Ok" variant="success" size="md" />} /></>; };
+const LockedPage = () => { const [isOpen, setIsOpen] = useState(false); return <div style={{ minHeight: '300vh' }}><Button description="Abrir" onClick={() => setIsOpen(true)} /><ConfirmModal isOpen={isOpen} title="Página parada" content="Atrás, nada rola." lockScroll closeOnEsc trapFocus buttonSize="lg" onClose={() => setIsOpen(false)} onConfirm={noop} /></div>; };
 
 export const examples: Record<ExampleId, ReactElement> = {
   'account-summary': <List><AccountSummary user={{ name: 'Pessoa Exemplo', email: 'pessoa@example.com', avatarUrl: avatar }} showEmail onLogout={noop} /><AccountSummary user={{ name: 'Só nome' }} onLogout={noop} locale="en" /></List>,
@@ -44,6 +45,8 @@ export const examples: Record<ExampleId, ReactElement> = {
   'choice-group': <Choices />,
   'code-input': <Code />,
   'modal-teclado': <KeyboardModal />,
+  'modal-trava-rolagem': <LockedPage />,
+  'button-link': <List>{sizes.map((size) => <Stack key={size} gap="8px" wrap><ButtonLink href="#a" variant="info" size={size} description="Link" /><Button variant="info" size={size} description="Link" /></Stack>)}</List>,
   'progress-steps': <List><ProgressSteps label="Progresso" current={3} total={8} /><ProgressSteps label="Muitos" current={10} total={60} size="24px" /></List>,
   'text-field': <List>{sizes.map((s) => <TextField key={s} label={`Campo ${s}`} value="" placeholder="Digite" onChange={noop} size={s} helperText="Texto de ajuda" />)}<TextField label="Com erro" value="abc" onChange={noop} error="Preencha com pelo menos cinco letras" /><TextField label="Bloqueado" value="abc" disabled /></List>,
   'confirm-modal': <ConfirmModal isOpen title="Excluir registro" content="Deseja realmente excluir?" onClose={noop} onConfirm={noop} />,

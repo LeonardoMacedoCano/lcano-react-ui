@@ -2,6 +2,7 @@
 export * from './ActionButton';
 export * from './DragDropFile';
 export * from './Button';
+export * from './ButtonLink';
 export * from './ConfirmModal';
 export * from './Container';
 export * from './FieldValue';
