@@ -28,6 +28,7 @@ export const ids = [
   'progress-steps',
   'qr-code',
   'rail-tabs-nav',
+  'rail-tabs-nav-opcoes',
   'search-filter',
   'search-pagination',
   'search-select',

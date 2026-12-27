@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import styled from 'styled-components';
-import { getOnColor } from '../../utils';
+import { useCallback, useEffect, useRef, useState, type ElementType, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import styled, { css } from 'styled-components';
+import { focusRing, getOnColor } from '../../utils';
 
 export interface RailTabsNavSubItem {
   id: string;
@@ -14,37 +14,76 @@ interface RailTabsNavItemShared {
   icon: ReactNode;
   label: string;
   active?: boolean;
+  /** `'end'` pins the item, and the ones after it, to the bottom of the rail. No effect in the tab bar. */
+  placement?: 'end';
 }
 
 export interface RailTabsNavActionItem extends RailTabsNavItemShared {
   onClick: () => void;
+  submenu?: never;
+  href?: never;
+  disabled?: boolean;
+}
+
+/** Only goes somewhere: a real link, which can be opened in a new tab. */
+export interface RailTabsNavLinkItem extends RailTabsNavItemShared {
+  href: string;
+  onClick?: () => void;
   submenu?: never;
 }
 
 export interface RailTabsNavSubmenuItem extends RailTabsNavItemShared {
   onClick?: never;
   submenu: RailTabsNavSubItem[];
+  href?: never;
 }
 
 export interface RailTabsNavActionSubmenuItem extends RailTabsNavItemShared {
   onClick: () => void;
   submenu: RailTabsNavSubItem[];
+  href?: never;
 }
 
 export type RailTabsNavItem =
   | RailTabsNavActionItem
+  | RailTabsNavLinkItem
   | RailTabsNavSubmenuItem
   | RailTabsNavActionSubmenuItem;
+
+/** Any CSS color. What is left out keeps the default look. */
+export interface RailTabsNavColors {
+  background?: string;
+  border?: string;
+  text?: string;
+  hoverBackground?: string;
+  activeBackground?: string;
+  activeText?: string;
+}
 
 export interface RailTabsNavProps {
   items: RailTabsNavItem[];
   compactBelow?: string;
   denseBelow?: string;
   ariaLabel?: string;
+  colors?: RailTabsNavColors;
+  /** Shows the label under the icon in the rail too. */
+  showRailLabels?: boolean;
+  /** Font size of the labels, shown as written instead of in uppercase. Use `rem` to follow the user's text size. */
+  labelSize?: string;
+  railWidth?: string;
+  /** Width of the rail below `denseBelow`. Default: the same as `railWidth`. */
+  denseRailWidth?: string;
+  tabsHeight?: string;
+  /** Keeps the tab bar above the home indicator of phones (needs `viewport-fit=cover` in the page). */
+  safeArea?: boolean;
+  /** Receives `href`. Use it to plug the link of your router. */
+  linkComponent?: ElementType;
 }
 
 const DEFAULT_COMPACT_BELOW = '700px';
 const DEFAULT_DENSE_BELOW = '500px';
+const DEFAULT_RAIL_WIDTH = '76px';
+const DEFAULT_TABS_HEIGHT = '64px';
 
 const getSubmenu = (item: RailTabsNavItem): RailTabsNavSubItem[] | undefined => {
   const submenu = (item as { submenu?: RailTabsNavSubItem[] }).submenu;
@@ -61,6 +100,14 @@ const RailTabsNav = ({
   compactBelow = DEFAULT_COMPACT_BELOW,
   denseBelow = DEFAULT_DENSE_BELOW,
   ariaLabel = 'Navigation',
+  colors = {},
+  showRailLabels = false,
+  labelSize,
+  railWidth = DEFAULT_RAIL_WIDTH,
+  denseRailWidth = railWidth,
+  tabsHeight = DEFAULT_TABS_HEIGHT,
+  safeArea = false,
+  linkComponent = 'a',
 }: RailTabsNavProps) => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [anchorTop, setAnchorTop] = useState(16);
@@ -122,49 +169,59 @@ const RailTabsNav = ({
     subItem.onClick();
   };
 
+  const look: Look = { $colors: colors, $labelSize: labelSize };
+  const size: Size = {
+    $compactBelow: compactBelow,
+    $denseBelow: denseBelow,
+    $railWidth: railWidth,
+    $denseRailWidth: denseRailWidth,
+    $tabsHeight: safeArea ? `calc(${tabsHeight} + env(safe-area-inset-bottom, 0px))` : tabsHeight,
+    $safeArea: safeArea,
+  };
+  const firstAtEnd = items.find((item) => item.placement === 'end');
+
+  /** Same behavior in the rail and in the tab bar: link, or button with an action and/or a submenu. */
+  const getItemProps = (item: RailTabsNavItem) => {
+    const submenu = getSubmenu(item);
+    const isLink = item.href !== undefined;
+    return {
+      ...look,
+      'aria-current': item.active ? ('page' as const) : undefined,
+      'aria-haspopup': submenu ? ('menu' as const) : undefined,
+      'aria-expanded': submenu ? openId === item.id : undefined,
+      $selected: openItem ? item.id === openItem.id : !!item.active,
+      onClick: (event: ReactMouseEvent<HTMLElement>) => handleItemClick(item, event.currentTarget),
+      ...(isLink
+        ? { as: linkComponent, href: item.href }
+        : { type: 'button' as const, disabled: (item as RailTabsNavActionItem).disabled }),
+    };
+  };
+
   return (
     <>
-      <Rail ref={railRef} aria-label={ariaLabel} $compactBelow={compactBelow} $denseBelow={denseBelow}>
-        {items.map((item) => {
-          const submenu = getSubmenu(item);
-          const selected = openItem ? item.id === openItem.id : !!item.active;
-          return (
-            <RailButton
-              key={item.id}
-              type="button"
-              title={item.label}
-              aria-label={item.label}
-              aria-current={item.active ? 'page' : undefined}
-              aria-haspopup={submenu ? 'menu' : undefined}
-              aria-expanded={submenu ? openId === item.id : undefined}
-              $selected={selected}
-              onClick={(event) => handleItemClick(item, event.currentTarget)}
-            >
-              <span aria-hidden>{item.icon}</span>
-            </RailButton>
-          );
-        })}
+      <Rail ref={railRef} aria-label={ariaLabel} {...look} {...size}>
+        {items.map((item) => (
+          <RailButton
+            key={item.id}
+            {...getItemProps(item)}
+            title={showRailLabels ? undefined : item.label}
+            aria-label={showRailLabels ? undefined : item.label}
+            $hasLabel={showRailLabels}
+            $isPushed={item === firstAtEnd}
+          >
+            <span aria-hidden>{item.icon}</span>
+            {showRailLabels && <Label $size={labelSize}>{item.label}</Label>}
+          </RailButton>
+        ))}
       </Rail>
 
-      <Tabs ref={tabsRef} aria-label={ariaLabel} $compactBelow={compactBelow}>
-        {items.map((item) => {
-          const submenu = getSubmenu(item);
-          const selected = openItem ? item.id === openItem.id : !!item.active;
-          return (
-            <TabButton
-              key={item.id}
-              type="button"
-              aria-current={item.active ? 'page' : undefined}
-              aria-haspopup={submenu ? 'menu' : undefined}
-              aria-expanded={submenu ? openId === item.id : undefined}
-              $selected={selected}
-              onClick={(event) => handleItemClick(item, event.currentTarget)}
-            >
-              <TabIcon aria-hidden>{item.icon}</TabIcon>
-              <TabLabel>{item.label}</TabLabel>
-            </TabButton>
-          );
-        })}
+      <Tabs ref={tabsRef} aria-label={ariaLabel} {...look} {...size}>
+        {items.map((item) => (
+          <TabButton key={item.id} {...getItemProps(item)}>
+            <TabIcon aria-hidden>{item.icon}</TabIcon>
+            <Label $size={labelSize}>{item.label}</Label>
+          </TabButton>
+        ))}
       </Tabs>
 
       {isOpen && openItem && openSubmenu && (
@@ -172,7 +229,7 @@ const RailTabsNav = ({
           ref={submenuRef}
           role="menu"
           aria-label={openItem.label}
-          $compactBelow={compactBelow}
+          {...size}
           $anchorTop={anchorTop}
         >
           <SubmenuTitle>{openItem.label}</SubmenuTitle>
@@ -196,7 +253,21 @@ const RailTabsNav = ({
 
 export default RailTabsNav;
 
-const Rail = styled.nav<{ $compactBelow: string; $denseBelow: string }>`
+interface Look {
+  $colors: RailTabsNavColors;
+  $labelSize?: string;
+}
+
+interface Size {
+  $compactBelow: string;
+  $denseBelow: string;
+  $railWidth: string;
+  $denseRailWidth: string;
+  $tabsHeight: string;
+  $safeArea: boolean;
+}
+
+const Rail = styled.nav<Look & Size>`
   display: none;
 
   @media (min-width: ${({ $compactBelow }) => $compactBelow}) {
@@ -208,22 +279,23 @@ const Rail = styled.nav<{ $compactBelow: string; $denseBelow: string }>`
     top: 0;
     left: 0;
     bottom: 0;
-    width: 76px;
+    width: ${({ $railWidth }) => $railWidth};
     padding: 16px 6px;
     overflow-y: auto;
     overflow-x: hidden;
-    background-color: ${({ theme }) => theme.colors.black};
-    border-right: 1px solid ${({ theme }) => theme.colors.gray};
+    background-color: ${({ theme, $colors }) => $colors.background ?? theme.colors.black};
+    border-right: 1px solid ${({ theme, $colors }) => $colors.border ?? theme.colors.gray};
     z-index: 20;
   }
 
   @media (min-width: ${({ $compactBelow }) => $compactBelow}) and (max-height: ${({ $denseBelow }) => $denseBelow}) {
+    width: ${({ $denseRailWidth }) => $denseRailWidth};
     gap: 4px;
     padding: 8px 6px;
   }
 `;
 
-const Tabs = styled.nav<{ $compactBelow: string }>`
+const Tabs = styled.nav<Look & Size>`
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -231,10 +303,24 @@ const Tabs = styled.nav<{ $compactBelow: string }>`
   left: 0;
   right: 0;
   bottom: 0;
-  height: 64px;
+  height: ${({ $tabsHeight }) => $tabsHeight};
+  ${({ $safeArea }) =>
+    $safeArea &&
+    css`
+      box-sizing: border-box;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    `}
+  ${({ $labelSize }) =>
+    $labelSize &&
+    css`
+      box-sizing: border-box;
+      gap: 4px;
+      padding-left: 6px;
+      padding-right: 6px;
+    `}
   overflow-x: auto;
-  background-color: ${({ theme }) => theme.colors.black};
-  border-top: 1px solid ${({ theme }) => theme.colors.gray};
+  background-color: ${({ theme, $colors }) => $colors.background ?? theme.colors.black};
+  border-top: 1px solid ${({ theme, $colors }) => $colors.border ?? theme.colors.gray};
   z-index: 20;
 
   @media (min-width: ${({ $compactBelow }) => $compactBelow}) {
@@ -242,28 +328,56 @@ const Tabs = styled.nav<{ $compactBelow: string }>`
   }
 `;
 
-const RailButton = styled.button<{ $selected: boolean }>`
+const itemLook = css<Look & { $selected: boolean }>`
+  border: 0;
+  border-radius: 8px;
+  color: ${({ theme, $selected, $colors }) =>
+    $selected
+      ? $colors.activeText ?? getOnColor(theme, 'quaternary')
+      : $colors.text ?? theme.colors.white};
+  background-color: ${({ theme, $selected, $colors }) =>
+    $selected ? $colors.activeBackground ?? theme.colors.quaternary : 'transparent'};
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+  ${focusRing}
+
+  &:hover:not(:disabled) {
+    background-color: ${({ theme, $selected, $colors }) =>
+      $selected
+        ? $colors.activeBackground ?? theme.colors.quaternary
+        : $colors.hoverBackground ?? theme.colors.secondary};
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+`;
+
+const RailButton = styled.button<Look & { $selected: boolean; $hasLabel: boolean; $isPushed: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   width: 100%;
   padding: 10px 4px;
-  border-radius: 8px;
   font-size: 22px;
   line-height: 1;
-  color: ${({ theme, $selected }) => ($selected ? getOnColor(theme, 'quaternary') : theme.colors.white)};
-  background-color: ${({ theme, $selected }) =>
-    $selected ? theme.colors.quaternary : 'transparent'};
-  transition: background-color 0.15s ease;
-
-  &:hover {
-    background-color: ${({ theme, $selected }) =>
-      $selected ? theme.colors.quaternary : theme.colors.secondary};
-  }
+  ${({ $isPushed }) => $isPushed && 'margin-top: auto;'}
+  ${({ $hasLabel }) =>
+    $hasLabel &&
+    css`
+      box-sizing: border-box;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 48px;
+      padding: 6px 4px;
+      font-family: inherit;
+    `}
+  ${itemLook}
 `;
 
-const TabButton = styled.button<{ $selected: boolean }>`
+const TabButton = styled.button<Look & { $selected: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -272,16 +386,15 @@ const TabButton = styled.button<{ $selected: boolean }>`
   flex-shrink: 0;
   min-width: 48px;
   padding: 8px 4px;
-  border-radius: 8px;
-  color: ${({ theme, $selected }) => ($selected ? getOnColor(theme, 'quaternary') : theme.colors.white)};
-  background-color: ${({ theme, $selected }) =>
-    $selected ? theme.colors.quaternary : 'transparent'};
-  transition: background-color 0.15s ease;
-
-  &:hover {
-    background-color: ${({ theme, $selected }) =>
-      $selected ? theme.colors.quaternary : theme.colors.secondary};
-  }
+  ${({ $labelSize }) =>
+    $labelSize &&
+    css`
+      box-sizing: border-box;
+      flex: 1 0 auto;
+      min-height: 48px;
+      font-family: inherit;
+    `}
+  ${itemLook}
 `;
 
 const TabIcon = styled.span`
@@ -289,16 +402,16 @@ const TabIcon = styled.span`
   line-height: 1;
 `;
 
-const TabLabel = styled.span`
-  font-size: 9px;
+const Label = styled.span<{ $size?: string }>`
+  font-size: ${({ $size }) => $size ?? '9px'};
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
-  line-height: 1;
+  text-transform: ${({ $size }) => ($size ? 'none' : 'uppercase')};
+  line-height: ${({ $size }) => ($size ? 1.1 : 1)};
   white-space: nowrap;
 `;
 
-const Submenu = styled.div<{ $compactBelow: string; $anchorTop: number }>`
+const Submenu = styled.div<Size & { $anchorTop: number }>`
   position: fixed;
   z-index: 25;
   display: flex;
@@ -311,17 +424,21 @@ const Submenu = styled.div<{ $compactBelow: string; $anchorTop: number }>`
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   left: 8px;
   right: 8px;
-  bottom: 72px;
+  bottom: calc(${({ $tabsHeight }) => $tabsHeight} + 8px);
   max-height: 55vh;
   overflow-y: auto;
 
   @media (min-width: ${({ $compactBelow }) => $compactBelow}) {
-    left: 84px;
+    left: calc(${({ $railWidth }) => $railWidth} + 8px);
     right: auto;
     bottom: auto;
     top: ${({ $anchorTop }) => $anchorTop}px;
     width: 220px;
     max-height: calc(100vh - ${({ $anchorTop }) => $anchorTop}px - 16px);
+  }
+
+  @media (min-width: ${({ $compactBelow }) => $compactBelow}) and (max-height: ${({ $denseBelow }) => $denseBelow}) {
+    left: calc(${({ $denseRailWidth }) => $denseRailWidth} + 8px);
   }
 `;
 
